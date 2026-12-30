@@ -20,4 +20,7 @@ async function start() {
   }
 }
 
+// iOS Safari only shows pressed states once a touch listener exists.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 start()

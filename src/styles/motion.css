@@ -1,30 +1,52 @@
 /*
- * Motion. One easing curve, three durations and at most 8px of travel.
- * Everything here is progressive enhancement: content is visible without it,
- * browsers without support keep the static page, and reduced-motion users get
- * no movement (the reading progress bar is scroll-linked, not autonomous).
+ * Motion. Everything is progressive enhancement: the page is complete without
+ * it, and reduced-motion users get no movement (the reading progress line
+ * mirrors scrolling, so it stays).
+ *
+ * The scale and the "Texts reveal", "Learn more hover" and "Button press and
+ * hover" recipes are adapted from https://transitions.dev by Jakub Antalik.
  */
 :root {
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 400ms;
-  --motion-distance: 8px;
+  --duration-press: 80ms;
+  --duration-stagger: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --blur-medium: 3px;
 }
 
-@keyframes motion-rise-in {
+@keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(var(--motion-distance));
+    transform: translateY(var(--distance-medium));
   }
 }
 
-@keyframes motion-fade-out {
+@keyframes text-reveal {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-medium));
+    transform: translateY(var(--distance-medium));
+  }
+}
+
+@keyframes page-out {
   to { opacity: 0; }
 }
 
-/* Cross-page transitions: content cross-fades with a small rise while the
-   navigation bar stays put and its current-page indicator slides. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+  }
+}
+
+/* Between pages: the old page fades, the new one rises a little. The header
+   stays put and its marker slides to the new link. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -32,136 +54,100 @@
 }
 
 .site-nav { view-transition-name: site-nav; }
-.site-nav-list { view-transition-name: site-nav-icons; }
 .site-nav-indicator { view-transition-name: site-nav-indicator; }
 
+::view-transition { background: var(--page); }
+
 ::view-transition-group(*) {
-  animation-duration: var(--duration-base);
-  animation-timing-function: var(--ease-out);
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-smooth-out);
 }
 
-::view-transition-old(root) {
-  animation: motion-fade-out var(--duration-fast) var(--ease-out) both;
-}
+::view-transition-old(root) { animation: page-out var(--duration-quick) var(--ease-smooth-out) both; }
+::view-transition-new(root) { animation: page-in var(--duration-fast) var(--ease-smooth-out) both; }
 
-::view-transition-new(root) {
-  animation: motion-rise-in var(--duration-base) var(--ease-out) both;
-}
+::view-transition-group(site-nav) { z-index: 1; }
+::view-transition-group(site-nav-indicator) { z-index: 2; }
 
-/* The indicator slides beneath the icons rather than over them. */
-::view-transition-group(site-nav-indicator) { z-index: 1; }
-::view-transition-group(site-nav-icons) { z-index: 2; }
-
-/* Page-load entrance on the home page. The headline stays instant so the
-   page reads as loaded immediately (and LCP is not delayed). */
-@media (prefers-reduced-motion: no-preference) {
-  .about-hero .home-identity,
-  .about-hero .about-intro,
-  .about-hero .home-actions {
-    animation: motion-rise-in var(--duration-slow) var(--ease-out) both;
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Home opens with the lines under the headline rising in one after another.
+     The headline is there from the first paint, so the page never looks empty. */
+  .home-portrait,
+  .home-lead,
+  .home-intro .about-intro,
+  .home-intro .actions {
+    animation: text-reveal var(--duration-very-slow) var(--ease-smooth-out) both;
   }
 
-  .about-hero .about-intro { animation-delay: 80ms; }
-  .about-hero .home-actions { animation-delay: 160ms; }
-}
+  .home-intro .about-intro { animation-delay: var(--duration-stagger); }
+  .home-intro .actions { animation-delay: calc(2 * var(--duration-stagger)); }
 
-/* Scroll reveal: cards and sections fade up as they enter, once, driven by
-   scroll position. Items already in view render fully visible. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .home-work-card,
-    .about-trajectory,
-    .home-cta,
-    .project-card,
-    .experience-entry,
-    .article-list-item {
-      animation: motion-rise-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  /* Rows further down rise in once; see use-scroll-reveal.js. */
+  [data-reveal="waiting"] { opacity: 0; }
 
-    /* Stagger cards that share a row. */
-    .home-work-card:nth-child(3n + 2),
-    .project-card:nth-child(3n + 2) { animation-range: entry 5% entry 40%; }
+  [data-reveal="in"] {
+    animation: rise-in var(--duration-very-slow) var(--ease-smooth-out) both;
+    animation-delay: calc(var(--reveal-step, 0) * var(--duration-stagger));
+  }
 
-    .home-work-card:nth-child(3n),
-    .project-card:nth-child(3n) { animation-range: entry 10% entry 45%; }
+  .picture-frame img,
+  .section-link-chevron,
+  .section-link-chevron path,
+  .external-icon {
+    transition: transform var(--duration-medium) var(--ease-smooth-out);
+  }
 
-    /* Experience timeline: the line draws as the list scrolls through and is
-       complete once its end is on screen; each marker fills as its entry
-       crosses the middle of the viewport. */
-    .experience-timeline { view-timeline-name: --experience-timeline; }
+  /* Hover: linked pictures grow slightly inside their frame, arrows nudge. */
+  @media (hover: hover) and (pointer: fine) {
+    a:hover > .picture-frame img { transform: scale(1.03); }
 
-    .experience-timeline::before {
-      transform-origin: top;
-      animation: motion-draw-line linear both;
-      animation-timeline: --experience-timeline;
-      animation-range: entry 50% exit 0%;
-    }
+    a:hover > .external-icon { transform: translate(2px, -2px); }
 
-    .experience-marker {
-      animation: motion-fill-marker linear both;
-      animation-timeline: view();
-      animation-range: cover 46% cover 52%;
-    }
+    .text-link:hover .section-link-chevron { transform: translateX(3px); }
+    .text-link:hover .section-link-chevron path:first-child { transform: rotate(8deg); }
+    .text-link:hover .section-link-chevron path:last-child { transform: rotate(-8deg); }
+  }
+
+  .button:active {
+    scale: 0.97;
+    transition-duration: var(--duration-press);
   }
 }
 
-@keyframes motion-draw-line {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+.section-link-chevron path {
+  transform-box: view-box;
+  transform-origin: 10px 8px;
 }
 
-@keyframes motion-fill-marker {
-  to {
-    border-color: var(--primary);
-    background: var(--primary);
-  }
+.button,
+.site-nav-link,
+.article-tool-button {
+  transition:
+    scale var(--duration-quick) var(--ease-smooth-out),
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out);
 }
 
-/* Reading progress on articles: a 2px accent line under the navigation. */
-#main-content .reading-progress {
-  display: none;
-}
+/* Reading progress on articles: a 2px line under the header. */
+.reading-progress { display: none; }
 
 @supports (animation-timeline: scroll()) {
-  #main-content .reading-progress {
+  .reading-progress {
     position: fixed;
     inset-inline: 0;
     top: calc(var(--nav-height) - 1px);
     z-index: 21;
     display: block;
     height: 2px;
-    background: var(--primary);
+    background: var(--accent);
     transform-origin: left;
-    animation: motion-progress linear both;
+    animation: reading-progress linear both;
     animation-timeline: scroll(root block);
   }
 }
 
-@keyframes motion-progress {
+@keyframes reading-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
-}
-
-/* Micro-interactions. */
-.home-section-link span[aria-hidden],
-.project-link-arrow,
-.site-footer-social a span[aria-hidden],
-.resume-button-icon {
-  display: inline-block;
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.home-section-link:hover span[aria-hidden] { transform: translateX(2px); }
-
-.resume-button:hover .resume-button-icon { transform: translateY(2px); }
-
-.project-links a:hover .project-link-arrow,
-.site-footer-social a:hover span[aria-hidden] { transform: translate(2px, -2px); }
-
-.pill-button {
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
 }

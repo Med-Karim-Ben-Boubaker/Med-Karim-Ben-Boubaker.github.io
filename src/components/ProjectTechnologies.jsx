@@ -76,7 +76,7 @@ function TechnologyIcon({ icon }) {
 export default function ProjectTechnologies({ title, items }) {
   return (
     <div className="project-technologies">
-      <p className="project-technologies-label">Technologies &amp; tools</p>
+      <p className="project-technologies-label">Built with</p>
       <ul className="project-technologies-list" aria-label={`${title} technologies and tools`}>
         {items.map(({ name, icon }, index) => (
           <li className="project-technology" key={`${name}-${icon}-${index}`}>

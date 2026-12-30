@@ -46,7 +46,7 @@ async function write(targetPath, contents) {
 const routes = getPublicRoutes()
 const rendered = new Map(routes.map((pathname) => [pathname, renderPage(pathname)]))
 
-// About and Experience live in App.jsx; read their text from the rendered pages.
+// About and Experience are written in the page components; read their text from the rendered pages.
 const about = parseAbout(rendered.get('/').html)
 const experience = parseExperience(rendered.get('/experience/').html)
 if (!about.intro || experience.length === 0) {

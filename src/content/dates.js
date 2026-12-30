@@ -4,6 +4,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 // agree on what "Present" means. Falls back to the clock outside Vite.
 const buildDate = typeof __BUILD_DATE__ === 'string' ? __BUILD_DATE__ : new Date().toISOString().slice(0, 10)
 
+/** Build year for the footer, so a page built in December still hydrates in January. */
+export const buildYear = buildDate.slice(0, 4)
+
 function parseYearMonth(value) {
   const [year, month] = String(value).split('-').map(Number)
   return { year, month }

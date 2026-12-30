@@ -1,3 +1,4 @@
+import kibaudiLogo from '../assets/experience/kibaudi.webp'
 import hochschuleOffenburgLogo from '../assets/experience/hochschule-offenburg.webp'
 import hahnSchickardLogo from '../assets/experience/hahn-schickard.webp'
 import greenEarthXLogo from '../assets/experience/greenearthx.webp'
@@ -7,12 +8,25 @@ import ieeeInsatRoboticsLogo from '../assets/experience/ieee-insat-robotics.webp
 import { formatDuration, formatPeriod } from './dates'
 
 // Logos are { src, width, height } (intrinsic size of the optimized WebP).
+// `highlights` and `technologies` are optional.
+// `result` is the one-line version for the home page; it must match a highlight or the description.
 // Dates are year-months; `end: null` means Present (resolved at build time).
 const entries = [
   {
+    start: '2026-09',
+    end: null,
+    title: 'AI Founding Engineer',
+    organization: 'Kibaudi',
+    location: 'Augsburg, Germany',
+    logos: [{ src: kibaudiLogo, width: 144, height: 144 }],
+    description: 'Working on Lexi, which gives AI assistants like Claude and ChatGPT access to federal and Bavarian building law and municipal statutes, down to the single sentence.',
+    result: 'Giving AI assistants like Claude and ChatGPT access to federal and Bavarian building law, down to the single sentence.',
+    meta: ['Building law', 'AI agents', 'Knowledge engineering'],
+  },
+  {
     start: '2026-03',
     end: '2026-09',
-    title: 'AI Research Engineer',
+    title: 'AI Research Intern',
     organization: 'Hochschule Offenburg & Hahn-Schickard',
     location: 'Offenburg, Germany',
     logos: [{ src: hochschuleOffenburgLogo, width: 144, height: 144 }, { src: hahnSchickardLogo, width: 144, height: 93 }],
@@ -22,6 +36,7 @@ const entries = [
       'Designed a context-tree compression method for large Bayesian CPTs, reducing LLM elicitation calls by 79.4% on average.',
       'Built a concurrent agent evaluation runtime for benchmarking models and agent variants, with configuration-driven experiments, failure handling, tracing, and automated metrics.',
     ],
+    result: 'Cut LLM calls by 79.4% on average when building the probability tables of clinical Bayesian networks.',
     meta: ['Healthcare', 'Bayesian networks', 'Agent evaluation'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -35,7 +50,8 @@ const entries = [
     end: '2026-03',
     title: 'AI Engineer',
     organization: 'GreenEarthX',
-    location: 'Palo Alto, CA · Remote',
+    employmentType: 'Part-time',
+    location: 'Palo Alto, CA (remote)',
     logos: [{ src: greenEarthXLogo, width: 144, height: 144 }],
     description: 'Built agentic compliance and regulatory-reasoning systems for EU renewable-energy regulations.',
     highlights: [
@@ -43,6 +59,7 @@ const entries = [
       'Built a Neo4j knowledge graph from EU regulations, modeling amendments, citations, and cross-document dependencies for multi-hop reasoning.',
       'Deployed containerized FastAPI services on AWS ECS with Langfuse observability for LLM tracing, token usage, and production debugging.',
     ],
+    result: 'Built a compliance agent for EU energy rules that reached 88% accuracy across 100 scenarios.',
     meta: ['Regulatory compliance', 'Knowledge graphs', 'Agent infrastructure'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -58,6 +75,7 @@ const entries = [
     end: '2025-11',
     title: 'AI Engineer',
     organization: 'Oratio Technologies',
+    employmentType: 'Part-time',
     location: 'Tunis, Tunisia',
     logos: [{ src: oratioLogo, width: 144, height: 144 }],
     description: 'Built legal-information systems that made regulatory documents faster to ingest, retrieve, and evaluate.',
@@ -66,6 +84,7 @@ const entries = [
       'Designed and implemented a CDC and ETL platform provisioned with Terraform on Azure, synchronizing 30,000+ legal documents across MongoDB and Azure Cosmos DB Gremlin API.',
       'Built synthetic evaluation datasets and an LLM-as-judge framework integrated into CI/CD to detect RAG quality regressions before deployment.',
     ],
+    result: 'Cut the average wait for a legal assistant’s first words from 15 seconds to 5.',
     meta: ['Legal chatbot', 'RAG performance', 'Document processing'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -100,7 +119,7 @@ const entries = [
     title: 'Software Developer',
     organization: 'IEEE INSAT Robotics and Automation Society Chapter',
     employmentType: 'Part-time',
-    location: 'Tunis, Tunisia · On-site',
+    location: 'Tunis, Tunisia (on-site)',
     logos: [{ src: ieeeInsatRoboticsLogo, width: 100, height: 100 }],
     description: 'Led development of core software for an autonomous robot that qualified for the Eurobot 2024 international competition in France.',
     highlights: [
@@ -122,6 +141,7 @@ const entries = [
 
 const experienceEntries = entries.map(({ start, end, ...entry }) => ({
   ...entry,
+  current: !end,
   period: formatPeriod(start, end),
   duration: formatDuration(start, end),
 }))

@@ -5,6 +5,8 @@ Personal site of Karim Ben Boubaker (AI Engineer): about, projects, experience a
 ## Stack
 
 - React 19 + Vite 8, plain CSS (`src/App.css`, `src/index.css`, `src/styles/`)
+- Schibsted Grotesk, self-hosted in `src/assets/fonts/` (SIL Open Font License)
+- Light and dark versions that follow the visitor's system setting; the design is documented in `DESIGN.md`
 - Markdown articles rendered with `react-markdown`, `remark-gfm`, `remark-math` and `rehype-katex`
 - Icons from `@iconify-icons/*` (bundled offline, imported one by one)
 - Linting with `oxlint`
@@ -23,7 +25,7 @@ npm run lint      # oxlint over src and scripts
 
 `npm run build` runs three steps: a client build, an SSR build of `src/entry-server.jsx` into `.prerender/`, and `scripts/prerender.mjs`, which renders every public route to static HTML in `dist/`. The pages are then hydrated in the browser by `src/main.jsx`. The build also generates `sitemap.xml`, `robots.txt`, `llms.txt` and `404.html`.
 
-The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are code-split: `src/route-pages.js` loads them with a dynamic `import()` only on `/blog` routes and awaits them before hydration, while the server entry imports them statically. The other routes do not download the Markdown/KaTeX chunk.
+The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are code-split: `src/route-pages.js` loads them with a dynamic `import()` only on `/blog` routes and awaits them before hydration, while the server entry imports them statically. The other routes do not download the Markdown/KaTeX chunk. The home page lists the three latest articles through `scripts/latest-articles-plugin.mjs`, which provides their titles, dates and summaries without the text.
 
 "Present" in the experience timeline and its durations are computed from the build date (`__BUILD_DATE__`, injected in `vite.config.js`), so rebuild to roll them forward.
 
@@ -38,8 +40,11 @@ The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are co
 | Experience | `src/content/experience.js` (start/end as `YYYY-MM`, `end: null` = Present) |
 | Date formatting | `src/content/dates.js` |
 | Résumé PDF | `public/karim-ben-boubaker-resume.pdf` (compiled from the LaTeX résumé kept outside this repo; replace the file to update it) |
-| About copy | `AboutPage` in `src/App.jsx` |
-| Home featured projects | `src/content/home.js` |
+| Home page copy | `src/pages/HomePage.jsx` |
+| Home latest articles | automatic, newest three |
+| Home roles | roles with a `result` line in `src/content/experience.js` |
+| Home projects | `src/content/home.js`, with their `summary` line in `src/content/projects.js` |
+| Email, LinkedIn, GitHub links | `src/content/contact.js` |
 
 ### Article front matter
 
@@ -57,7 +62,7 @@ draft: false                   # optional; drafts only show in `npm run dev`
 
 Reference images in the body as `![alt text](./image-1.webp)`. Math uses `$inline$` and `$$block$$` (use regular spaces inside math, not U+00A0).
 
-Tag fenced code blocks with their language (` ```python `). Highlighting runs at build time with highlight.js through `src/content/rehype-code-highlight.js`; registered languages are Python, JSON, Bash, Shell, JavaScript, TypeScript and YAML. To add one, import it in `src/content/code-languages.js`. `text`, `txt` and unregistered languages render unhighlighted.
+Tag fenced code blocks with their language (` ```python `). Highlighting runs at build time with highlight.js through `src/content/rehype-code-highlight.js`; registered languages are Python, JSON, Bash, Shell, JavaScript, TypeScript, SQL and YAML. To add one, import it in `src/content/code-languages.js`. `text`, `txt` and unregistered languages render unhighlighted.
 
 Article pages also have a copy button on each code block, a full-screen button on each image (pinch, wheel or double-tap to zoom inside the viewer), and a "Copy as Markdown" button that copies the same text as `/blog/<slug>/index.md`.
 

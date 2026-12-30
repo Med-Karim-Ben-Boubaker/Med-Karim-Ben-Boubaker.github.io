@@ -7,10 +7,12 @@ import localumeImage from '../assets/projects/localume.webp'
 import oncologyImage from '../assets/projects/oncology-system.webp'
 import rerailImage from '../assets/projects/rerail-rails-status.webp'
 
+// `summary` is the one-line version for the home page (featured projects only).
 const projects = [
   {
     period: 'Sep 2025 — Dec 2025',
     title: 'GPT-2 from Scratch',
+    summary: 'A 35M-parameter language model trained in PyTorch, with its own tokenizer, pretraining and instruction fine-tuning.',
     description: 'Built and trained a 35M-parameter GPT-2 model in PyTorch from scratch, with a custom tokenizer, pretraining pipeline, and instruction fine-tuning. Documented the full process from dataset preparation to model training.',
     meta: ['Deep learning', 'PyTorch', 'LLMs'],
     technologies: [
@@ -27,6 +29,7 @@ const projects = [
   {
     period: 'May 2025 — Oct 2025',
     title: 'Ckeeper: Agentic DevOps Platform',
+    summary: 'A startup I co-founded to diagnose cloud incidents. Top five of 30 teams in the OSTX Bootcamp.',
     description: 'Co-founded an AI-native DevOps startup and helped build an MVP for cloud-aware incident diagnosis, workflow automation, and root-cause analysis. Contributed to product ideation, development, and pitching; the team placed among the top five of 30 teams in the OSTX Bootcamp Ideation Program.',
     meta: ['DevOps', 'Startup', 'Entrepreneurship'],
     technologies: [
@@ -46,6 +49,7 @@ const projects = [
   {
     period: 'Mar 2025 — Jun 2025',
     title: 'Personalized oncology education Q&A system',
+    summary: 'Grounded answers to questions about cancer therapy, built with the Tunisian Oncology Association.',
     description: 'Built a personalized Q&A system for cancer-therapy education with the Tunisian Oncology Association. The system was designed to provide grounded educational answers outside clinical consultations and support oncology teams.',
     meta: ['RAG', 'Vector databases', 'Chatbot'],
     technologies: [

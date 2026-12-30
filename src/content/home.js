@@ -1,16 +1,25 @@
-// Home page content: featured projects and the current role.
+// Home page content: featured projects, recent roles and the current role.
 import experienceEntries from './experience'
 import projects from './projects'
 
-export function projectAnchor(title) {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+function toAnchor(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-// Shown in the "Selected work" grid, in this order.
-const featuredTitles = ['GPT-2 from Scratch', 'Ckeeper: Agentic DevOps Platform', 'Personalized oncology education Q&A system']
+export const projectAnchor = toAnchor
+
+export function experienceAnchor({ organization }) {
+  return toAnchor(organization)
+}
+
+// Shown under "Projects", in this order. Each needs a `summary` in projects.js.
+const featuredTitles = ['Personalized oncology education Q&A system', 'GPT-2 from Scratch', 'Ckeeper: Agentic DevOps Platform']
 
 export const featuredProjects = featuredTitles
   .map((title) => projects.find((project) => project.title === title))
   .filter(Boolean)
+
+// Roles with a one-line `result`, newest first.
+export const recentRoles = experienceEntries.filter((entry) => entry.result)
 
 export const currentRole = experienceEntries.find((entry) => entry.current) || null

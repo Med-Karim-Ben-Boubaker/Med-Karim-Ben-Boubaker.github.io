@@ -2,7 +2,7 @@
 // `articleMarkdown` is also used by the article page's "Copy as Markdown" button,
 // so the copied text matches /blog/<slug>/index.md.
 // Articles and projects come from the content modules; About and Experience are
-// defined inside App.jsx, so they are read from the prerendered HTML.
+// written in the page components, so they are read from the prerendered HTML.
 
 import { PERSON_NAME, PERSON_ALTERNATE_NAME, JOB_TITLE, PROFILES, RESUME_PATH, absoluteUrl, articleAssetUrl } from './seo.mjs'
 
@@ -30,8 +30,7 @@ export function parseAbout(html) {
   return {
     role: firstText(html, /<(?:p|span) class="about-role">([\s\S]*?)<\/(?:p|span)>/) || JOB_TITLE,
     intro: firstText(html, /<p class="about-intro">([\s\S]*?)<\/p>/),
-    trajectoryTitle: firstText(html, /<section class="about-trajectory"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/),
-    trajectory: firstText(html, /<div class="about-trajectory-copy">[\s\S]*?<\/h2>\s*<p>([\s\S]*?)<\/p>/),
+    career: firstText(html, /<p class="home-career-intro">([\s\S]*?)<\/p>/),
   }
 }
 
@@ -43,7 +42,7 @@ export function parseExperience(html) {
     const spans = [...body.matchAll(/<div class="experience-date">([\s\S]*?)<\/div>/g)][0]?.[1] ?? ''
     const [period = '', duration = ''] = [...spans.matchAll(/<span[^>]*>([\s\S]*?)<\/span>/g)].map((m) => htmlToText(m[1]))
     const organizationHtml = body.match(/<p class="experience-organization">([\s\S]*?)<\/p>/)?.[1] ?? ''
-    const [organization = '', ...rest] = organizationHtml.split(/<span aria-hidden="true">\s*·\s*<\/span>/).map(htmlToText)
+    const [organization = '', ...rest] = [...organizationHtml.matchAll(/<span>([\s\S]*?)<\/span>/g)].map((m) => htmlToText(m[1]))
     const highlightsHtml = body.match(/<ul class="experience-highlights">([\s\S]*?)<\/ul>/)?.[1] ?? ''
     const metaHtml = body.match(/<ul class="project-meta-list[^"]*"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? ''
 
@@ -143,9 +142,7 @@ export function buildLlmsFullTxt({ articles, projects, about, experience, descri
     '',
     about.intro,
     '',
-    `### ${about.trajectoryTitle}`,
-    '',
-    about.trajectory,
+    about.career,
     '',
     `## Experience (${absoluteUrl('/experience/')})`,
     '',

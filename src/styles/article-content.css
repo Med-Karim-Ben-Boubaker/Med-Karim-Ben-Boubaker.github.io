@@ -1,9 +1,8 @@
 .article-content {
   min-width: 0;
   color: var(--body);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.65;
   overflow-wrap: break-word;
 }
 
@@ -28,50 +27,34 @@
 
 .article-content .article-heading {
   color: var(--ink);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .article-content .article-heading-1 {
-  margin: 0 0 30px;
-  font-size: 36px;
+  margin: 56px 0 16px;
+  font-size: 1.875rem;
   line-height: 1.2;
 }
 
 .article-content .article-heading-2 {
-  margin: 50px 0 15px;
-  font-size: 26px;
+  margin: 48px 0 12px;
+  font-size: 1.5rem;
   line-height: 1.25;
 }
 
 .article-content .article-heading-3 {
-  margin: 30px 0 10px;
-  font-size: 22px;
+  margin: 36px 0 8px;
+  font-size: 1.25rem;
   line-height: 1.3;
 }
 
 .article-content .article-heading-4,
 .article-content .article-heading-5,
 .article-content .article-heading-6 {
-  margin: 25px 0 10px;
-  font-size: 18px;
+  margin: 28px 0 8px;
+  font-size: 1.125rem;
   line-height: 1.4;
-}
-
-.article-content a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.article-content a:hover {
-  color: var(--accent-active);
-}
-
-.article-content a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
 }
 
 .article-content ul,
@@ -84,14 +67,14 @@
 }
 
 .article-content input[type="checkbox"] {
-  accent-color: var(--primary);
+  accent-color: var(--accent);
   margin: 0 8px 0 0;
 }
 
 .article-content .article-blockquote {
-  padding: 5px 0 5px 20px;
-  border-left: 2px solid var(--primary);
-  color: var(--muted);
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .article-content .article-blockquote > :first-child {
@@ -113,8 +96,8 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .article-content img {
@@ -125,14 +108,14 @@
 .article-content figcaption {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 
 .article-content .article-table-wrap {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--line);
 }
 
 .article-content table {
@@ -140,14 +123,14 @@
   min-width: 440px;
   border-collapse: collapse;
   color: var(--body);
-  font-size: 14px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
 .article-content th,
 .article-content td {
   padding: 10px 15px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
@@ -163,16 +146,16 @@
 
 .article-content :not(pre) > code {
   color: var(--ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
 }
 
 .article-content .article-code {
   max-width: 100%;
   overflow: hidden;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  background: var(--canvas-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .article-code-bar {
@@ -181,15 +164,13 @@
   justify-content: space-between;
   gap: 10px;
   padding: 6px 8px 6px 20px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--line);
 }
 
 .article-code-language {
   color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.72px;
+  font-size: 0.8125rem;
   line-height: 1.35;
-  text-transform: uppercase;
 }
 
 .article-content .article-code-block {
@@ -198,14 +179,14 @@
   padding: 20px;
   overflow-x: auto;
   color: var(--ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.55;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
   white-space: pre;
 }
 
 .article-content .article-code-block:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -213,29 +194,29 @@
   font: inherit;
 }
 
-/* Syntax highlighting (highlight.js token classes), tuned for --canvas-soft. */
+/* Syntax highlighting (highlight.js token classes), colours checked against --surface. */
 .article-code-block .hljs-keyword,
 .article-code-block .hljs-selector-tag,
 .article-code-block .hljs-type,
-.article-code-block .hljs-doctag { color: #ff8a4c; }
+.article-code-block .hljs-doctag { color: var(--code-keyword); }
 .article-code-block .hljs-string,
 .article-code-block .hljs-regexp,
 .article-code-block .hljs-symbol,
-.article-code-block .hljs-template-tag { color: #b8cc8a; }
+.article-code-block .hljs-template-tag { color: var(--code-string); }
 .article-code-block .hljs-number,
 .article-code-block .hljs-literal,
 .article-code-block .hljs-meta,
-.article-code-block .hljs-variable.language_ { color: #e6b86a; }
+.article-code-block .hljs-variable.language_ { color: var(--code-number); }
 .article-code-block .hljs-title,
 .article-code-block .hljs-attr,
 .article-code-block .hljs-property,
-.article-code-block .hljs-section { color: #8fbbe0; }
+.article-code-block .hljs-section { color: var(--code-name); }
 .article-code-block .hljs-built_in,
 .article-code-block .hljs-params,
-.article-code-block .hljs-subst { color: #d7a8cb; }
+.article-code-block .hljs-subst { color: var(--code-builtin); }
 .article-code-block .hljs-comment,
 .article-code-block .hljs-quote {
-  color: #9a978d;
+  color: var(--code-comment);
   font-style: italic;
 }
 
@@ -247,18 +228,18 @@
   gap: 6px;
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .article-tool-button:hover {
-  border-color: var(--hairline-strong);
+  border-color: var(--line-strong);
   color: var(--ink);
 }
 
@@ -294,12 +275,12 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  background: rgb(20 18 11 / 0.78);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
   color: var(--ink);
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.9;
   transition: opacity 150ms ease;
 }
 
@@ -319,6 +300,7 @@
   }
 
   .article-zoom-button {
+    top: clamp(0px, 50% - 22px, 8px);
     width: 44px;
     height: 44px;
   }
@@ -334,18 +316,12 @@
   padding: max(64px, env(safe-area-inset-top)) var(--gutter-end) max(20px, env(safe-area-inset-bottom)) var(--gutter-start);
   border: 0;
   overflow: hidden;
-  background: rgb(10 9 6);
+  background: var(--page);
   cursor: zoom-out;
   /* Pinch, pan and double-tap are handled by the viewer, not the browser. */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-/* Beats `.page-shell > :not(...)`, whose position: relative would make the modal scroll with the page. */
-dialog.image-lightbox:modal {
-  position: fixed;
-  inset: 0;
 }
 
 .image-lightbox[open] {
@@ -385,7 +361,7 @@ dialog.image-lightbox:modal {
   left: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1.35;
   text-align: center;
   pointer-events: none;
@@ -420,9 +396,9 @@ dialog.image-lightbox:modal {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  background: var(--canvas-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
 }
@@ -453,18 +429,13 @@ html:has(.image-lightbox[open]) {
 .article-content hr {
   margin: 30px 0;
   border: 0;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 640px) {
-  .article-content .article-heading-1 {
-    font-size: 30px;
-  }
+  .article-content { font-size: 1.0625rem; }
 
-  .article-content .article-heading-2 {
-    margin-top: 40px;
-    font-size: 24px;
-  }
+  .article-content .article-heading-1 { font-size: 1.625rem; }
 
   .article-content .article-code-block {
     padding: 15px;

@@ -1,30 +1,22 @@
-import AmbientSignalField from './AmbientSignalField'
-import { getAmbientSignalRoute } from './ambient-signal-field'
 import Navbar from './Navbar'
 import Footer from './Footer'
+import { useScrollReveal } from './use-scroll-reveal'
 
-const variantClasses = {
-  standard: 'page-shell--standard',
-  wide: 'page-shell--wide',
-  reading: 'page-shell--reading',
-  article: 'page-shell--article',
-}
+/**
+ * Outer frame of every route: skip link, header, main landmark and footer.
+ * Pages share one width; `variant="article"` uses the narrower reading column.
+ */
+export default function PageShell({ currentPath, variant, className = '', labelledBy, children }) {
+  useScrollReveal()
 
-export default function PageShell({ currentPath, variant = 'standard', className = '', labelledBy, children }) {
-  const variantClass = variantClasses[variant] || variantClasses.standard
-  const pageClassName = `page-shell ${variantClass}${className ? ` ${className}` : ''}`
-  const signalRoute = getAmbientSignalRoute(currentPath)
+  const pageClassName = ['page-shell', variant === 'article' && 'page-shell--article', className].filter(Boolean).join(' ')
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar currentPath={currentPath} />
       <main id="main-content">
-        {signalRoute !== 'article' && <AmbientSignalField route={signalRoute} />}
-        <article
-          className={pageClassName}
-          aria-labelledby={labelledBy}
-        >
+        <article className={pageClassName} aria-labelledby={labelledBy}>
           {children}
         </article>
       </main>

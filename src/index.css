@@ -1,52 +1,128 @@
+/* Schibsted Grotesk, self-hosted (SIL OFL 1.1, see assets/fonts/OFL.txt). */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-ext-wght-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Tokens. Documented in DESIGN.md; change both together. */
 :root {
-  color-scheme: dark;
-  --canvas: #14120b;
-  --canvas-soft: #1b1913;
-  --surface-card: #1b1913;
-  --surface-hover: #201e18;
-  --surface-strong: #26241e;
-  --surface-inverse: #edecec;
-  --surface-inverse-active: #d9d5cf;
-  --nav-surface: rgb(20 18 11 / 0.78);
-  --ink: #edecec;
-  --body: #d7d6d5;
-  --muted: rgba(237, 236, 236, 0.6);
-  --hairline-soft: rgba(237, 236, 236, 0.025);
-  --hairline: rgba(237, 236, 236, 0.10);
-  --hairline-strong: rgba(237, 236, 236, 0.60);
-  --card-spotlight: rgba(237, 236, 236, 0.24);
-  --primary: #f54e00;
-  --accent-active: #d04200;
-  --focus: #f54e00;
-  --accent-border: rgb(245 78 0 / 0.35);
-  --on-accent: #ffffff;
-  --logo-surface: var(--on-accent);
-  --page-gutter: 20px;
-  --page-top: 67.2px;
-  --page-bottom: 112px;
-  --page-width-standard: 960px;
-  --page-width-wide: 1100px;
-  --page-width-reading: 720px;
-  --page-width-article: 720px;
-  --gutter-start: max(var(--page-gutter), env(safe-area-inset-left));
-  --gutter-end: max(var(--page-gutter), env(safe-area-inset-right));
-  /* Touch/overlay-scrollbar default: the full DESIGN.md gutter on each side. */
+  color-scheme: light dark;
+
+  --page: #ffffff;
+  --surface: #f3f5f9;
+  --ink: #16213a;
+  --body: #35415a;
+  --muted: #5a667e;
+  --line: #dce1ea;
+  --line-strong: #7c879d;
+  --accent: #1f4db8;
+  --accent-hover: #163a8f;
+  --button: #16213a;
+  --button-hover: #2a3a60;
+  --on-button: #ffffff;
+  --logo-surface: #ffffff;
+
+  --code-keyword: #8a2f7a;
+  --code-string: #1d6843;
+  --code-number: #8a4708;
+  --code-name: #1f4db8;
+  --code-builtin: #5b3fa8;
+  --code-comment: #5a667e;
+
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-page: 2.5rem;
+  --text-hero: clamp(2.25rem, 1.5rem + 2.75vw, 3.25rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 104px;
+
+  --radius: 8px;
+  --page-width: 960px;
+  --page-width-article: 680px;
+  --measure: 38rem;
+  --date-column: 176px;
+  --gutter-start: max(20px, env(safe-area-inset-left));
+  --gutter-end: max(20px, env(safe-area-inset-right));
   --shell-avail: calc(100% - var(--gutter-start) - var(--gutter-end));
-  --nav-control-size: 40px;
-  --nav-gap: 16px;
-  --nav-top-padding: max(6px, env(safe-area-inset-top));
-  --nav-bottom-padding: 6px;
-  --nav-height: calc(var(--nav-control-size) + var(--nav-top-padding) + var(--nav-bottom-padding) + 1px);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --nav-height: calc(60px + env(safe-area-inset-top));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121a2b;
+    --surface: #1b253a;
+    --ink: #eef2f9;
+    --body: #c9d1e0;
+    --muted: #9ba7bd;
+    --line: #2b3750;
+    --line-strong: #6f7d97;
+    --accent: #9db9ff;
+    --accent-hover: #c4d5ff;
+    --button: #eef2f9;
+    --button-hover: #cfd8e8;
+    --on-button: #121a2b;
+
+    --code-keyword: #f0a3cf;
+    --code-string: #9fd8b0;
+    --code-number: #f0c08a;
+    --code-name: #9db9ff;
+    --code-builtin: #c9b3ff;
+    --code-comment: #9ba7bd;
+  }
 }
 
 * { box-sizing: border-box; }
 
 html {
-  background: var(--canvas);
+  background: var(--page);
   color: var(--ink);
-  scroll-padding-block-start: var(--nav-height);
-  scrollbar-gutter: stable both-edges;
+  scroll-padding-block-start: calc(var(--nav-height) + var(--space-5));
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -54,11 +130,10 @@ body {
   min-width: 0;
   min-height: 100vh;
   margin: 0;
-  background: var(--canvas);
   color: var(--body);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--text-base);
+  line-height: 1.6;
 }
 
 #root {
@@ -67,36 +142,52 @@ body {
   flex-direction: column;
 }
 
-main {
-  position: relative;
-  isolation: isolate;
-  flex: 1 0 auto;
+main { flex: 1 0 auto; }
+
+h1, h2, h3 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+  text-wrap: balance;
 }
 
-a { color: inherit; }
+h1 {
+  font-size: var(--text-page);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
 
-a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+h2 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover { color: var(--accent-hover); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .page-shell {
-  position: relative;
-  isolation: isolate;
   width: min(var(--page-width), var(--shell-avail));
   margin-inline: auto;
-  padding-block: calc(var(--page-top) + var(--nav-height)) var(--page-bottom);
+  padding-block: calc(var(--nav-height) + var(--space-8)) var(--space-9);
 }
 
-.page-shell > :not(.ambient-signal-field) {
-  position: relative;
-  z-index: 1;
-}
-
-/* One shared width for every non-article page so headings share a left edge. */
-.page-shell--standard,
-.page-shell--wide,
-.page-shell--reading { --page-width: var(--page-width-standard); }
 .page-shell--article { --page-width: var(--page-width-article); }
 
 .skip-link {
@@ -104,18 +195,25 @@ a:focus-visible {
   top: 12px;
   left: 12px;
   z-index: 30;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--surface-inverse);
-  color: var(--canvas);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--button);
+  color: var(--on-button);
   transform: translateY(-160%);
 }
 
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus {
+  color: var(--on-button);
+  transform: translateY(0);
+}
 
-/* Mouse/desktop: both-edge scrollbar gutters already reserve most of the side gutter. */
-@media (hover: hover) and (pointer: fine) {
-  :root { --shell-avail: calc(100% - (var(--page-gutter) / 2)); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,11 +223,10 @@ a:focus-visible {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 640px) {
   :root {
-    --page-top: 40px;
-    --page-bottom: 80px;
-    --nav-control-size: 44px;
-    --nav-gap: 12px;
+    --text-page: 2.125rem;
+    --space-8: 48px;
+    --space-9: 72px;
   }
 }

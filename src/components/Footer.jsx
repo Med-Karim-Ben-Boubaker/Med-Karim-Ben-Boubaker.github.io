@@ -1,49 +1,28 @@
+import { email, gitHubHref, linkedInHref } from '../content/contact'
+import { buildYear } from '../content/dates'
 import { resumeFilename, resumeHref } from '../content/resume'
-
-const footerLinks = [
-  {
-    label: 'karimbb2002@gmail.com',
-    href: 'mailto:karimbb2002@gmail.com',
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/mohamed-karim-ben-boubaker/',
-    external: true,
-  },
-  {
-    label: 'GitHub',
-    href: 'https://github.com/Med-Karim-Ben-Boubaker',
-    external: true,
-  },
-  {
-    label: 'Résumé',
-    href: resumeHref,
-    download: resumeFilename,
-  },
-]
+import { withBasePath } from '../site-url'
+import ExternalLink from './ExternalLink'
 
 export default function Footer() {
-  const year = new Date().getFullYear()
-
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <p className="site-footer-credit">Made by Mohamed Karim Ben Boubaker <span aria-hidden="true">·</span> © {year}</p>
-        <nav className="site-footer-social" aria-label="Footer links">
-          <ul>
-            {footerLinks.map(({ label, href, external, download }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  download={download}
-                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {label}{external && <> <span aria-hidden="true">↗</span></>}{download && <> <span aria-hidden="true">↓</span></>}
-                </a>
-              </li>
-            ))}
+        <p className="site-footer-credit">© {buildYear} Mohamed Karim Ben Boubaker</p>
+        <nav aria-label="Footer">
+          <ul className="site-footer-links">
+            <li><a href={withBasePath('/blog/')}>Blog</a></li>
+            <li><a href={withBasePath('/projects/')}>Projects</a></li>
+            <li><a href={withBasePath('/experience/')}>Experience</a></li>
+            <li><a href={withBasePath('/')}>About</a></li>
           </ul>
         </nav>
+        <ul className="site-footer-links" aria-label="Contact and profiles">
+          <li><a href={`mailto:${email}`}>Email</a></li>
+          <li><ExternalLink href={linkedInHref}>LinkedIn</ExternalLink></li>
+          <li><ExternalLink href={gitHubHref}>GitHub</ExternalLink></li>
+          <li><a href={resumeHref} download={resumeFilename}>Résumé (PDF)</a></li>
+        </ul>
       </div>
     </footer>
   )
