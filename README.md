@@ -42,7 +42,6 @@ The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are co
 | Projects | `src/content/projects.js`; each one's `drawing` is in `src/content/project-drawings.js` |
 | Experience | `src/content/experience.js` (start/end as `YYYY-MM`, `end: null` = Present) |
 | Date formatting | `src/content/dates.js` |
-| Résumé PDF | `public/karim-ben-boubaker-resume.pdf` (compiled from the LaTeX résumé kept outside this repo; replace the file to update it) |
 | Home page copy | `src/pages/HomePage.jsx` |
 | Projects and Experience sections of Home | `src/components/Projects.jsx`, `src/components/Experience.jsx` |
 | Close-ups of the painting | `src/components/PaintingDetail.jsx` |

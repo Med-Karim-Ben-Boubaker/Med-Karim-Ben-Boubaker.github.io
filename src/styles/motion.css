@@ -165,7 +165,7 @@
   @media screen and (prefers-reduced-motion: no-preference) {
     .home-page :is(
       .writing h2, .article-list > li, .writing-more,
-      .home-section > .wrap > :is(h2, p, a), .project-text > *, .experience-entry article > *
+      .home-section > .wrap > :is(h2, p), .project-text > *, .experience-entry article > *
     ) {
       animation: focus-in linear backwards;
       animation-timeline: view();

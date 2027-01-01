@@ -1,7 +1,6 @@
 import ProjectTechnologies from './ProjectTechnologies'
 import experienceEntries from '../content/experience'
 import { experienceAnchor } from '../content/home'
-import { resumeFilename, resumeHref } from '../content/resume'
 
 function ExperienceEntry({ entry }) {
   const { title, organization, period, duration, employmentType, location, result, description, highlights, technologies } = entry
@@ -38,7 +37,6 @@ export default function Experience() {
       <div className="wrap">
         <h2 id="experience-title">Experience</h2>
         <p className="page-lead">I started with robots and microcontrollers, and since 2025 it’s mostly LLMs and documents.</p>
-        <a className="text-link page-intro-link" href={resumeHref} download={resumeFilename}>Download my résumé (PDF)</a>
         <ol className="experience-list" aria-label="Work history">
           {experienceEntries.map((entry) => <ExperienceEntry key={`${entry.period}-${entry.title}`} entry={entry} />)}
         </ol>

@@ -211,8 +211,6 @@ a:focus-visible .drawn-underline {
   text-wrap: pretty;
 }
 
-.page-intro-link { margin-block-start: var(--space-3); }
-
 /* The end of every page: still water and a way to get in touch. */
 .site-footer {
   position: relative;

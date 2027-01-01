@@ -1,6 +1,5 @@
 import { email, gitHubHref, linkedInHref } from '../content/contact'
 import { buildYear } from '../content/dates'
-import { resumeFilename, resumeHref } from '../content/resume'
 import { waterLines } from '../content/survey-paths'
 import Drawing from './Drawing'
 import ExternalLink from './ExternalLink'
@@ -30,7 +29,6 @@ export default function Footer() {
           <li><a href={`mailto:${email}`}>Email</a></li>
           <li><ExternalLink href={linkedInHref}>LinkedIn</ExternalLink></li>
           <li><ExternalLink href={gitHubHref}>GitHub</ExternalLink></li>
-          <li><a href={resumeHref} download={resumeFilename}>Résumé (PDF)</a></li>
         </ul>
         <p className="site-footer-credit">© {buildYear} Mohamed Karim Ben Boubaker</p>
       </div>

@@ -183,7 +183,7 @@ One radius, 8px, for buttons, article pictures, code and quotes. Focus outlines 
 - **Technologies:** "Built with", then monochrome 15px icons with their names.
 - **Lists of facts:** separated by space, with no dots or other characters between items.
 - **Article page:** back link, title, date with "Copy as Markdown", summary, optional cover, the text, then the next article. Quotes sit on Surface. Code has a language label and a copy button. Wide tables, code and formulas scroll inside their own box.
-- **Footer:** one row of small links (email, profiles, résumé). No page links, since the header is always in view, and the address is not spelled out. The painting is CC0, so it needs no credit on the page; `README.md` names the source.
+- **Footer:** one row of small links (email, profiles). No page links, since the header is always in view, and the address is not spelled out. The painting is CC0, so it needs no credit on the page; `README.md` names the source.
 - **Focus:** a 2px accent outline, 4px away, on everything focusable. Never clip it with `overflow: hidden`.
 - **Touch:** controls are at least 44px high on touch screens and at least 24px with a mouse.
 
