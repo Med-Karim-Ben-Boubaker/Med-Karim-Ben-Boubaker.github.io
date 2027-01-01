@@ -1,137 +1,256 @@
-/* Home page. Writing rows are shared with the blog index (blog.css). */
-.home-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 272px;
-  gap: var(--space-8);
-  align-items: center;
+/* Home's opening, its sections and the close-ups between them. The article list
+   is shared with the blog index. */
+/* The painting, from edge to edge. The rock is right of its middle, so it is
+   15% wider than the page and shifted left: that puts the rock, and the headline
+   on it, in the middle. On screens too narrow for the headline to fit on the
+   rock, the painting keeps its size and more of its sides is cut off. */
+.scene {
+  --scene-width: max(115.3%, 1150px);
+  --rock-center: 0.566;
+
+  position: relative;
+  overflow-x: clip; /* some lines run on below the painting */
 }
 
-.home-intro h1 {
-  font-size: var(--text-hero);
-  letter-spacing: -0.025em;
-  line-height: 1.08;
+.scene-canvas {
+  position: relative;
+  left: clamp(100% - var(--scene-width), 50% - var(--rock-center) * var(--scene-width), 0px);
+  width: var(--scene-width);
+  aspect-ratio: 1600 / 994;
+  background: linear-gradient(#a79b8a 8%, #4a3c36 30%); /* until the picture arrives */
+  container-type: inline-size;
+}
+
+.scene-paint,
+.scene .drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene .drawing {
+  --pen: #1f4db8;
+  --stroke: 1.15;
+
+  /* Slower than other drawings: about 5 seconds in all. */
+  --duration-draw: 2800ms;
+  --draw-stagger: 140ms;
+
+  pointer-events: none;
+}
+
+/* Dusk behind the header: follows it down the painting, or a close-up, and ends
+   with it. */
+.scene-shade {
+  position: absolute;
+  inset: 0 0 -160px;
+  clip-path: inset(0 0 160px);
+  pointer-events: none;
+}
+
+.scene-shade::before {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: calc(var(--header-height) + 96px);
+  background: linear-gradient(
+    rgb(22 33 58 / 0.56),
+    rgb(22 33 58 / 0.48) 30%,
+    rgb(22 33 58 / 0.28) 54%,
+    rgb(22 33 58 / 0.1) 78%,
+    transparent
+  );
+  content: "";
+}
+
+/* White, on the dark face of the rock. */
+.scene-words {
+  position: absolute;
+  top: calc(12.7cqw - var(--space-3));
+  left: calc(var(--rock-center) * 100%);
+  display: flex;
+  width: max-content;
+  padding: var(--space-3);
+  flex-direction: column;
+  align-items: center;
+  color: var(--on-painting);
+  text-align: center;
+  translate: -50%;
+}
+
+/* The headline is as white as the header, so it dissolves before it reaches the
+   menu: this long fade, and the growing blur of .header-blur above it. The fade
+   stays in one place in the window while the words scroll through it. */
+@supports (animation-timeline: view()) {
+  .scene-words {
+    --fade: clamp(80px, 7.5vw, 130px);
+
+    mask-image: linear-gradient(
+      transparent var(--cut),
+      rgb(0 0 0 / 0.12) calc(var(--cut) + var(--fade) * 0.25),
+      rgb(0 0 0 / 0.5) calc(var(--cut) + var(--fade) * 0.55),
+      rgb(0 0 0 / 0.88) calc(var(--cut) + var(--fade) * 0.82),
+      #000 calc(var(--cut) + var(--fade))
+    );
+    animation: cut-off linear both;
+    animation-timeline: view(block calc(var(--header-height) - 16px + var(--fade)) 0px);
+    animation-range: exit 0% exit calc(100% + var(--fade));
+  }
+}
+
+@property --cut {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: -130px;
+}
+
+@keyframes cut-off {
+  from { --cut: calc(-1 * var(--fade)); }
+  to { --cut: 100%; }
+}
+
+.scene-words h1 {
+  max-width: 8.8em;
+  color: inherit;
+  font-size: min(3.3cqw, 11.5vw, 6rem);
+  letter-spacing: -0.018em;
+  line-height: 1.06;
 }
 
 .home-lead {
-  margin: var(--space-5) 0 0;
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 500;
+  max-width: min(21em, 86vw);
+  margin: var(--space-4) 0 0;
+  text-shadow: 0 0 6px rgb(38 24 18 / 0.8), 0 0 14px rgb(38 24 18 / 0.8), 0 0 24px rgb(38 24 18 / 0.7);
+  text-wrap: balance;
 }
 
-.about-intro {
-  max-width: var(--measure);
-  margin: var(--space-2) 0 0;
-}
+/* Writing: the latest articles on Home, all of them on Blog. */
+.writing { margin-block-start: var(--space-section); }
 
-.home-portrait {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-}
+.writing h2,
+.writing .writing-more { margin-inline-start: 30%; }
 
-.home-section { margin-block-start: var(--space-9); }
-
-.section-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--space-5);
-  margin-block-end: var(--space-4);
-}
-
-.home-career-intro,
-.home-contact {
-  max-width: var(--measure);
-  margin: 0 0 var(--space-5);
-}
-
-.home-contact { margin-block-end: 0; }
-
-.role-list {
+.article-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.role-list li { border-block-start: 1px solid var(--line); }
-.role-list li:last-child { border-block-end: 1px solid var(--line); }
+/* Titles drift down the page in a repeating pattern, for any number of them. */
+.article-list > li { margin-block-start: clamp(34px, 5vw, 56px); }
+.article-list > li:nth-child(4n + 1) { margin-inline-start: 30%; }
+.article-list > li:nth-child(4n + 2) { margin-inline-start: 9%; }
+.article-list > li:nth-child(4n + 3) { margin-inline-start: 38%; }
+.article-list > li:nth-child(4n + 4) { margin-inline-start: 18%; }
 
-.role-row {
-  display: grid;
-  grid-template-columns: var(--date-column) minmax(0, 1fr);
-  padding-block: var(--space-5);
+.article-list > li:first-child { margin-block-start: var(--space-6); }
+
+.article-link {
+  display: block;
+  width: fit-content;
   color: var(--body);
   text-decoration: none;
 }
 
-.role-row:hover { color: var(--body); }
+.article-link:hover { color: var(--body); }
 
-.role-row-period {
-  padding-block-start: 2px;
+.article-link :is(h2, h3) {
+  width: fit-content;
+  max-width: 18.5em;
+  font-size: var(--text-title);
+  letter-spacing: 0;
+  line-height: 1.24;
+}
+
+.writing .article-link :is(h2, h3) { margin-inline-start: 0; }
+
+.article-link time {
+  display: block;
+  margin-block-start: var(--space-1);
   color: var(--muted);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-small);
 }
 
-.role-row p {
-  max-width: var(--measure);
-  margin: var(--space-1) 0 0;
+.article-link p {
+  max-width: 33rem;
+  margin: var(--space-2) 0 0;
+  text-wrap: pretty;
 }
 
-.featured-projects {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.writing .writing-more {
+  margin-block-start: var(--space-6);
+  margin-inline-start: 38%;
 }
 
-.featured-project {
-  display: block;
-  color: var(--body);
-  text-decoration: none;
+.writing--index { margin-block-start: 0; }
+.writing--index .article-list > li:first-child { margin-block-start: clamp(48px, 7vw, 80px); }
+
+.home-section { margin-block-start: var(--space-section); }
+
+/* A close-up of the painting between two sections. */
+.detail {
+  position: relative;
+  height: clamp(260px, 38vw, 640px);
+  margin-block-start: var(--space-section);
+  view-timeline: --detail block;
 }
 
-.featured-project:hover { color: var(--body); }
-
-.featured-project-picture {
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--line);
+.detail-frame {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
 }
 
-.featured-project h3 { margin-block-start: var(--space-4); }
-.featured-project p { margin: var(--space-1) 0 0; }
-
-.role-row:hover h3,
-.featured-project:hover h3 {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+.detail-picture {
+  position: absolute;
+  inset: -10% 0;
 }
 
-@media (max-width: 860px) {
-  .home-intro { grid-template-columns: minmax(0, 1fr) 200px; gap: var(--space-7); }
+.detail-picture .drawing {
+  --pen: #1f4db8;
+  --stroke: 0.8;
+
+  /* Slow, like the lines in the opening. */
+  --duration-draw: 2400ms;
+  --draw-stagger: 160ms;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Only while the header is over this close-up (see Navbar.jsx). */
+.detail > .scene-shade { opacity: 0; }
+.detail[data-under-header] > .scene-shade { opacity: 1; }
+
+/* On the header's lower edge exactly while the close-up fills the header. */
+.detail-under-header {
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  pointer-events: none;
+}
+
+.detail img {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The ship is at the right of its picture; narrow screens would crop it out. */
+.detail--ship img { object-position: 100% 50%; }
+
+@media (max-width: 760px) {
+  .detail-picture .drawing { --stroke: 1.6; }
 }
 
 @media (max-width: 640px) {
-  .home-page { padding-block-start: calc(var(--nav-height) + var(--space-6)); }
-
-  .home-intro { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-
-  .home-portrait { width: 104px; order: -1; }
-
-  .role-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding-block: 20px; }
-
-  .featured-projects { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-
-  .featured-project { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: var(--space-4); }
-
-  .featured-project-picture { grid-row: 1 / span 2; align-self: start; aspect-ratio: 1; }
-
-  .featured-project h3 { margin: 0; }
+  .writing h2 { margin-inline-start: 22%; }
+  .article-list > li:nth-child(odd) { margin-inline-start: 22%; }
+  .article-list > li:nth-child(even) { margin-inline-start: 4%; }
+  .writing .writing-more { margin-inline-start: 22%; }
 }

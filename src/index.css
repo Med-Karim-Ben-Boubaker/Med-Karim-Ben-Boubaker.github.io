@@ -1,4 +1,4 @@
-/* Schibsted Grotesk, self-hosted (SIL OFL 1.1, see assets/fonts/OFL.txt). */
+/* Schibsted Grotesk, self-hosted (SIL OFL 1.1, see assets/fonts/OFL-schibsted-grotesk.txt). */
 @font-face {
   font-family: "Schibsted Grotesk";
   font-style: normal;
@@ -35,9 +35,22 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Cardo, self-hosted (SIL OFL 1.1, see assets/fonts/OFL-cardo.txt). Headlines only. */
+@font-face {
+  font-family: Cardo;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/cardo-latin-400-normal.woff2") format("woff2");
+}
+
 /* Tokens. Documented in DESIGN.md; change both together. */
 :root {
-  color-scheme: light dark;
+  color-scheme: only light;
+
+  /* On the painting. */
+  --on-painting: #ffffff;
+  --pen-on-rock: #9db9ff;
 
   --page: #ffffff;
   --surface: #f3f5f9;
@@ -48,10 +61,10 @@
   --line-strong: #7c879d;
   --accent: #1f4db8;
   --accent-hover: #163a8f;
+  --pen: #1f4db8;
   --button: #16213a;
   --button-hover: #2a3a60;
   --on-button: #ffffff;
-  --logo-surface: #ffffff;
 
   --code-keyword: #8a2f7a;
   --code-string: #1d6843;
@@ -60,14 +73,16 @@
   --code-builtin: #5b3fa8;
   --code-comment: #5a667e;
 
+  --font-serif: Cardo, Georgia, serif;
   --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --text-sm: 0.875rem;
+  --text-small: 0.9375rem;
   --text-base: 1.0625rem;
   --text-lg: 1.1875rem;
-  --text-xl: 1.5rem;
-  --text-page: 2.5rem;
-  --text-hero: clamp(2.25rem, 1.5rem + 2.75vw, 3.25rem);
+  --text-title: clamp(1.375rem, 1.1rem + 1.25vw, 1.8125rem);
+  --text-section: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
+  --text-page: clamp(2.25rem, 1.6rem + 2.9vw, 3.375rem);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -76,42 +91,16 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --space-8: 72px;
-  --space-9: 104px;
+  --header-height: calc(64px + env(safe-area-inset-top));
+  --space-section: clamp(96px, 16vw, 170px);
 
   --radius: 8px;
   --page-width: 960px;
   --page-width-article: 680px;
-  --measure: 38rem;
-  --date-column: 176px;
-  --gutter-start: max(20px, env(safe-area-inset-left));
-  --gutter-end: max(20px, env(safe-area-inset-right));
+  --measure: 36rem;
+  --gutter-start: max(24px, env(safe-area-inset-left));
+  --gutter-end: max(24px, env(safe-area-inset-right));
   --shell-avail: calc(100% - var(--gutter-start) - var(--gutter-end));
-  --nav-height: calc(60px + env(safe-area-inset-top));
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #121a2b;
-    --surface: #1b253a;
-    --ink: #eef2f9;
-    --body: #c9d1e0;
-    --muted: #9ba7bd;
-    --line: #2b3750;
-    --line-strong: #6f7d97;
-    --accent: #9db9ff;
-    --accent-hover: #c4d5ff;
-    --button: #eef2f9;
-    --button-hover: #cfd8e8;
-    --on-button: #121a2b;
-
-    --code-keyword: #f0a3cf;
-    --code-string: #9fd8b0;
-    --code-number: #f0c08a;
-    --code-name: #9db9ff;
-    --code-builtin: #c9b3ff;
-    --code-comment: #9ba7bd;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -119,10 +108,20 @@
 html {
   background: var(--page);
   color: var(--ink);
-  scroll-padding-block-start: calc(var(--nav-height) + var(--space-5));
+  accent-color: var(--accent);
+  scroll-padding-block-start: calc(var(--header-height) + var(--space-6));
+  scrollbar-color: var(--line-strong) transparent;
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* On Home the fade under the header is longer, and a jump must land below it. */
+html:has(.site-nav--overlay) { scroll-padding-block-start: calc(var(--header-height) + 80px); }
+
+::selection {
+  background: var(--accent);
+  color: var(--page);
 }
 
 body {
@@ -134,12 +133,15 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Drawings run past the page's edges. */
 #root {
   display: flex;
   min-height: 100vh;
   flex-direction: column;
+  overflow: clip;
 }
 
 main { flex: 1 0 auto; }
@@ -147,48 +149,57 @@ main { flex: 1 0 auto; }
 h1, h2, h3 {
   margin: 0;
   color: var(--ink);
-  font-weight: 650;
+  font-family: var(--font-serif);
+  font-weight: 400;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--text-page);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: -0.016em;
+  line-height: 1.1;
 }
 
 h2 {
-  font-size: var(--text-xl);
-  letter-spacing: -0.01em;
-  line-height: 1.3;
+  font-size: var(--text-section);
+  letter-spacing: -0.012em;
+  line-height: 1.15;
 }
 
 h3 {
-  font-size: var(--text-lg);
-  line-height: 1.35;
+  font-size: var(--text-title);
+  line-height: 1.24;
 }
 
 a {
   color: var(--accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
 a:hover { color: var(--accent-hover); }
 
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 4px;
   border-radius: 4px;
 }
 
-.page-shell {
+.wrap {
   width: min(var(--page-width), var(--shell-avail));
   margin-inline: auto;
-  padding-block: calc(var(--nav-height) + var(--space-8)) var(--space-9);
 }
 
-.page-shell--article { --page-width: var(--page-width-article); }
+.wrap--article { --page-width: var(--page-width-article); }
 
 .skip-link {
   position: absolute;
@@ -225,8 +236,7 @@ a:hover { color: var(--accent-hover); }
 
 @media (max-width: 640px) {
   :root {
-    --text-page: 2.125rem;
-    --space-8: 48px;
-    --space-9: 72px;
+    --gutter-start: max(20px, env(safe-area-inset-left));
+    --gutter-end: max(20px, env(safe-area-inset-right));
   }
 }

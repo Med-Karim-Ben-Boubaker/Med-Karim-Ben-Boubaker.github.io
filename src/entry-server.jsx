@@ -3,12 +3,13 @@ import App from './App.jsx'
 import ArticlePage from './pages/ArticlePage.jsx'
 import BlogPage from './pages/BlogPage.jsx'
 import { loadArticles } from './content/articles.js'
+import experience from './content/experience.js'
 import projects from './content/projects.js'
 import { normalizePath } from './site-url.js'
 
 export function getPublicRoutes() {
   const articles = loadArticles({ includeDrafts: false })
-  return ['/', '/projects/', '/experience/', '/blog/', ...articles.map((article) => `/blog/${article.slug}/`)]
+  return ['/', '/blog/', ...articles.map((article) => `/blog/${article.slug}/`)]
 }
 
 export function getPageMetadata(pathname, articles) {
@@ -23,7 +24,7 @@ export function getPageMetadata(pathname, articles) {
     }
   }
 
-  if (currentPath !== '/' && !['/projects', '/experience', '/blog'].includes(currentPath)) {
+  if (!['/', '/blog'].includes(currentPath)) {
     return {
       title: 'Page not found · Karim Ben Boubaker',
       description: 'The page you requested does not exist.',
@@ -33,20 +34,12 @@ export function getPageMetadata(pathname, articles) {
 
   const pageMetadata = {
     '/': {
-      title: 'About · Karim Ben Boubaker',
-      description: 'About Karim Ben Boubaker, an AI Engineer building reliable agents and knowledge systems for knowledge work.',
-    },
-    '/projects': {
-      title: 'Projects · Karim Ben Boubaker',
-      description: 'Selected projects exploring reliable agents and knowledge systems for knowledge work.',
-    },
-    '/experience': {
-      title: 'Experience · Karim Ben Boubaker',
-      description: 'Where Karim Ben Boubaker has worked: from robotics software and embedded ML to LLM agents, knowledge graphs and clinical AI research.',
+      title: 'Karim Ben Boubaker, AI Engineer',
+      description: 'Personal website of Karim Ben Boubaker, an AI engineer who builds the data infrastructure that lets AI agents explore and apply the law. Articles, projects and experience.',
     },
     '/blog': {
       title: 'Blog · Karim Ben Boubaker',
-      description: 'Build logs, paper reviews and essays by Karim Ben Boubaker on LLMs, AI agents and AI infrastructure.',
+      description: 'Karim Ben Boubaker writes down personal thoughts, mostly about AI.',
     },
   }
 
@@ -55,11 +48,11 @@ export function getPageMetadata(pathname, articles) {
 
 /** Structured site content for build-time SEO/GEO outputs (sitemap, llms.txt, JSON-LD). */
 export function getSiteData() {
-  return { articles: loadArticles({ includeDrafts: false }), projects }
+  return { articles: loadArticles({ includeDrafts: false }), experience, projects }
 }
 
-export function renderPage(pathname) {
-  const articles = loadArticles({ includeDrafts: false })
+export function renderPage(pathname, { includeDrafts = false } = {}) {
+  const articles = loadArticles({ includeDrafts })
   const html = renderToString(<App pathname={pathname} articles={articles} pages={{ ArticlePage, BlogPage }} />)
   const metadata = getPageMetadata(pathname, articles)
 

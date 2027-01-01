@@ -1,10 +1,11 @@
 /*
- * Motion. Everything is progressive enhancement: the page is complete without
- * it, and reduced-motion users get no movement (the reading progress line
- * mirrors scrolling, so it stays).
+ * Motion. Drawings draw themselves once and pages cross-fade; nothing else
+ * moves on its own. The page is complete without any of it, and reduced-motion
+ * visitors get the finished page (the reading progress line mirrors scrolling,
+ * so it stays).
  *
- * The scale and the "Texts reveal", "Learn more hover" and "Button press and
- * hover" recipes are adapted from https://transitions.dev by Jakub Antalik.
+ * The timing scale and the "Texts reveal" and "Button press and hover" recipes
+ * are adapted from https://transitions.dev by Jakub Antalik.
  */
 :root {
   --duration-press: 80ms;
@@ -13,24 +14,22 @@
   --duration-fast: 250ms;
   --duration-medium: 350ms;
   --duration-very-slow: 500ms;
+  --duration-draw: 1000ms;
+  --draw-stagger: 45ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --distance-base: 8px;
-  --distance-medium: 12px;
-  --blur-medium: 3px;
+  --ease-pen: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--distance-medium));
-  }
+@keyframes draw {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 }
 
 @keyframes text-reveal {
   from {
     opacity: 0;
-    filter: blur(var(--blur-medium));
-    transform: translateY(var(--distance-medium));
+    filter: blur(3px);
+    transform: translateY(12px);
   }
 }
 
@@ -39,104 +38,189 @@
 }
 
 @keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--distance-base));
-  }
+  from { opacity: 0; }
 }
-
-/* Between pages: the old page fades, the new one rises a little. The header
-   stays put and its marker slides to the new link. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
-.site-nav { view-transition-name: site-nav; }
-.site-nav-indicator { view-transition-name: site-nav-indicator; }
-
-::view-transition { background: var(--page); }
-
-::view-transition-group(*) {
-  animation-duration: var(--duration-fast);
-  animation-timing-function: var(--ease-smooth-out);
-}
-
-::view-transition-old(root) { animation: page-out var(--duration-quick) var(--ease-smooth-out) both; }
-::view-transition-new(root) { animation: page-in var(--duration-fast) var(--ease-smooth-out) both; }
-
-::view-transition-group(site-nav) { z-index: 1; }
-::view-transition-group(site-nav-indicator) { z-index: 2; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Home opens with the lines under the headline rising in one after another.
-     The headline is there from the first paint, so the page never looks empty. */
-  .home-portrait,
-  .home-lead,
-  .home-intro .about-intro,
-  .home-intro .actions {
-    animation: text-reveal var(--duration-very-slow) var(--ease-smooth-out) both;
+  html.is-loaded { scroll-behavior: smooth; }
+
+  /* Drawings. `opening` plays from the first paint, `waiting` and `in` are set
+     by use-drawings.js. */
+  [data-draw="waiting"] path { opacity: 0; }
+
+  :is([data-draw="opening"], [data-draw="in"]) > path {
+    animation: draw var(--duration-draw) var(--ease-pen) backwards;
+    animation-delay: calc(var(--i, 0) * var(--draw-stagger));
   }
 
-  .home-intro .about-intro { animation-delay: var(--duration-stagger); }
-  .home-intro .actions { animation-delay: calc(2 * var(--duration-stagger)); }
-
-  /* Rows further down rise in once; see use-scroll-reveal.js. */
-  [data-reveal="waiting"] { opacity: 0; }
-
-  [data-reveal="in"] {
-    animation: rise-in var(--duration-very-slow) var(--ease-smooth-out) both;
-    animation-delay: calc(var(--reveal-step, 0) * var(--duration-stagger));
+  /* Home's opening: words settle and contour lines spread over the painting.
+     Skipped when coming back to Home in the same visit (see index.html). */
+  :root:not([data-seen]) .home-lead {
+    animation: text-reveal var(--duration-very-slow) var(--ease-smooth-out) backwards;
   }
 
-  .picture-frame img,
-  .section-link-chevron,
-  .section-link-chevron path,
-  .external-icon {
-    transition: transform var(--duration-medium) var(--ease-smooth-out);
+  :root[data-seen] .home-opening .drawing > path { animation: none; }
+
+  /* Feedback. */
+  .drawn-underline { transition: background-size 700ms var(--ease-smooth-out), color var(--duration-quick); }
+
+  .site-nav::before,
+  .detail > .scene-shade { transition: opacity var(--duration-medium) ease-out; }
+
+  .site-nav--overlay :is(.site-nav-name, .site-nav-link) { transition: color var(--duration-medium) ease-out; }
+
+  .site-nav-indicator { transition: background-color var(--duration-fast) ease-out; }
+
+  /* On Home the marker moves to another link while scrolling. */
+  .is-following .site-nav-indicator {
+    transition: background-color var(--duration-fast) ease-out, scale var(--duration-medium) var(--ease-smooth-out);
+    transform-origin: left;
+
+    @starting-style { scale: 0 1; }
   }
 
-  /* Hover: linked pictures grow slightly inside their frame, arrows nudge. */
+  .site-nav-link::after,
+  .external-icon { transition: transform var(--duration-medium) var(--ease-smooth-out); }
+
   @media (hover: hover) and (pointer: fine) {
-    a:hover > .picture-frame img { transform: scale(1.03); }
-
     a:hover > .external-icon { transform: translate(2px, -2px); }
-
-    .text-link:hover .section-link-chevron { transform: translateX(3px); }
-    .text-link:hover .section-link-chevron path:first-child { transform: rotate(8deg); }
-    .text-link:hover .section-link-chevron path:last-child { transform: rotate(-8deg); }
   }
 
   .button:active {
     scale: 0.97;
     transition-duration: var(--duration-press);
   }
-}
 
-.section-link-chevron path {
-  transform-box: view-box;
-  transform-origin: 10px 8px;
+  /* "What I did" opens to its real height where the browser can animate it. */
+  @supports (interpolate-size: allow-keywords) {
+    .experience-details { interpolate-size: allow-keywords; }
+
+    .experience-details::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height var(--duration-medium) var(--ease-smooth-out),
+        opacity var(--duration-fast) ease-out,
+        content-visibility var(--duration-medium) allow-discrete;
+    }
+
+    .experience-details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
 }
 
 .button,
+.site-nav-name,
 .site-nav-link,
+.text-link,
 .article-tool-button {
   transition:
     scale var(--duration-quick) var(--ease-smooth-out),
-    background-color var(--duration-quick) var(--ease-smooth-out),
-    border-color var(--duration-quick) var(--ease-smooth-out),
-    color var(--duration-quick) var(--ease-smooth-out);
+    background-color var(--duration-quick) ease-out,
+    border-color var(--duration-quick) ease-out,
+    color var(--duration-quick) ease-out;
 }
 
-/* Reading progress on articles: a 2px line under the header. */
+/* The close-ups follow the scroll position: each opens from a hairline, and the
+   picture drifts a little behind its frame. Without support they are simply open. */
+@keyframes detail-open {
+  from { clip-path: inset(calc(50% - 0.5px) 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes detail-drift {
+  from { transform: translateY(-8%); }
+  to { transform: translateY(8%); }
+}
+
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .detail-frame {
+      animation: detail-open cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --detail;
+      /* Starts once the band's middle is in view, so the hairline is seen. */
+      animation-range: entry 55% cover 48%;
+    }
+
+    .detail-picture {
+      animation: detail-drift linear both;
+      animation-timeline: --detail;
+    }
+  }
+}
+
+/* Home comes into focus: every heading, text and link below the opening starts as
+   a blur at the bottom edge of the window and is sharp 140px higher, and in
+   the footer once the page ends. It follows the scroll position. Drawings draw
+   themselves instead, and the blog has none of this. */
+@keyframes focus-in {
+  from { opacity: 0; filter: blur(14px); }
+  55% { opacity: 0.8; }
+}
+
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .home-page :is(
+      .writing h2, .article-list > li, .writing-more,
+      .home-section > .wrap > :is(h2, p, a), .project-text > *, .experience-entry article > *
+    ) {
+      animation: focus-in linear backwards;
+      animation-timeline: view();
+      animation-range: cover 0px cover min(15vh, 140px);
+    }
+
+    #main-content:has(.home-page) + .site-footer > .wrap {
+      animation: focus-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* Something reached with the keyboard is readable wherever it is. */
+    .home-page :focus-visible,
+    .home-page :is(li, ul, article > *):has(:focus-visible),
+    .site-footer > .wrap:has(:focus-visible) { animation: none !important; }
+  }
+}
+
+/* Between pages: a cross-fade. The header stays put, its marker slides, and an
+   article's title travels from the list to its page (both set up in index.html).
+   The old page is mostly gone before the new one shows, so texts never overlap. */
+.site-nav { view-transition-name: site-nav; }
+.site-nav-indicator { view-transition-name: site-nav-indicator; }
+
+::view-transition { background: var(--page); }
+
+::view-transition-group(*) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-old(root) { animation: page-out 120ms ease-in both; }
+::view-transition-new(root) { animation: page-in 260ms ease-out 80ms both; }
+
+/* One title that moves and grows, instead of two cross-fading copies. */
+::view-transition-old(article-title) { display: none; }
+::view-transition-new(article-title) { animation: none; }
+
+/* Parts that are on screen on one of the two pages only fade with the page. */
+::view-transition-old(article-title):only-child { display: block; }
+::view-transition-old(*):only-child { animation: page-out 120ms ease-in both; }
+::view-transition-new(*):only-child { animation: page-in 260ms ease-out 80ms both; }
+
+::view-transition-group(site-nav) { z-index: 1; }
+::view-transition-group(site-nav-indicator),
+::view-transition-group(article-title) { z-index: 2; }
+
+/* Reading progress on articles: a 2px line at the top of the window. */
 .reading-progress { display: none; }
 
 @supports (animation-timeline: scroll()) {
   .reading-progress {
     position: fixed;
-    inset-inline: 0;
-    top: calc(var(--nav-height) - 1px);
+    inset: 0 0 auto;
     z-index: 21;
     display: block;
     height: 2px;

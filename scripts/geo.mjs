@@ -1,8 +1,8 @@
 // Build-time GEO outputs: llms.txt, llms-full.txt and per-article markdown copies.
 // `articleMarkdown` is also used by the article page's "Copy as Markdown" button,
 // so the copied text matches /blog/<slug>/index.md.
-// Articles and projects come from the content modules; About and Experience are
-// written in the page components, so they are read from the prerendered HTML.
+// Articles, projects and roles come from the content modules; the About text is
+// written in the home page component, so it is read from the prerendered HTML.
 
 import { PERSON_NAME, PERSON_ALTERNATE_NAME, JOB_TITLE, PROFILES, RESUME_PATH, absoluteUrl, articleAssetUrl } from './seo.mjs'
 
@@ -29,37 +29,8 @@ function firstText(html, pattern) {
 export function parseAbout(html) {
   return {
     role: firstText(html, /<(?:p|span) class="about-role">([\s\S]*?)<\/(?:p|span)>/) || JOB_TITLE,
-    intro: firstText(html, /<p class="about-intro">([\s\S]*?)<\/p>/),
-    career: firstText(html, /<p class="home-career-intro">([\s\S]*?)<\/p>/),
+    intro: firstText(html, /<span class="about-intro">([\s\S]*?)<\/span>/),
   }
-}
-
-export function parseExperience(html) {
-  const entries = []
-  const pattern = /<li class="experience-entry([^"]*)">([\s\S]*?)(?=<li class="experience-entry|<\/ol>)/g
-
-  for (const [, classes, body] of html.matchAll(pattern)) {
-    const spans = [...body.matchAll(/<div class="experience-date">([\s\S]*?)<\/div>/g)][0]?.[1] ?? ''
-    const [period = '', duration = ''] = [...spans.matchAll(/<span[^>]*>([\s\S]*?)<\/span>/g)].map((m) => htmlToText(m[1]))
-    const organizationHtml = body.match(/<p class="experience-organization">([\s\S]*?)<\/p>/)?.[1] ?? ''
-    const [organization = '', ...rest] = [...organizationHtml.matchAll(/<span>([\s\S]*?)<\/span>/g)].map((m) => htmlToText(m[1]))
-    const highlightsHtml = body.match(/<ul class="experience-highlights">([\s\S]*?)<\/ul>/)?.[1] ?? ''
-    const metaHtml = body.match(/<ul class="project-meta-list[^"]*"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? ''
-
-    entries.push({
-      current: classes.includes('is-current'),
-      period,
-      duration,
-      title: firstText(body, /<h2>([\s\S]*?)<\/h2>/),
-      organization,
-      details: rest.filter(Boolean),
-      description: firstText(body, /<p class="experience-description">([\s\S]*?)<\/p>/),
-      highlights: [...highlightsHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => htmlToText(m[1])),
-      focus: [...metaHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => htmlToText(m[1])),
-    })
-  }
-
-  return entries
 }
 
 /** Rewrite relative Markdown image/link targets to absolute URLs. */
@@ -105,8 +76,8 @@ export function buildLlmsTxt({ articles, about, experience, description }) {
     '## Pages',
     '',
     `- [About](${absoluteUrl('/')}): Background, focus areas and profile links`,
-    `- [Projects](${absoluteUrl('/projects/')}): Selected projects on agents, RAG, embedded ML and robotics`,
-    `- [Experience](${absoluteUrl('/experience/')}): Roles from robotics software and embedded ML to LLM agents, knowledge graphs and clinical AI research`,
+    `- [Projects](${absoluteUrl('/#projects')}): Selected projects on agents, RAG, embedded ML and robotics`,
+    `- [Experience](${absoluteUrl('/#experience')}): Roles from robotics software and embedded ML to LLM agents, knowledge graphs and clinical AI research`,
     `- [Blog](${absoluteUrl('/blog/')}): Articles on AI agents and knowledge systems`,
     `- [Résumé](${absoluteUrl(RESUME_PATH)}): One-page PDF résumé`,
     '',
@@ -142,23 +113,21 @@ export function buildLlmsFullTxt({ articles, projects, about, experience, descri
     '',
     about.intro,
     '',
-    about.career,
-    '',
-    `## Experience (${absoluteUrl('/experience/')})`,
+    `## Experience (${absoluteUrl('/#experience')})`,
     '',
   ]
 
   for (const entry of experience) {
     out.push(`### ${entry.title}, ${entry.organization}`, '')
     out.push(`- Period: ${entry.period}${entry.duration ? ` (${entry.duration})` : ''}`)
-    for (const detail of entry.details) out.push(`- ${detail}`)
+    for (const detail of [entry.employmentType, entry.location].filter(Boolean)) out.push(`- ${detail}`)
     out.push('', entry.description, '')
-    for (const highlight of entry.highlights) out.push(`- ${highlight}`)
-    if (entry.focus.length) out.push('', `Focus areas: ${entry.focus.join(', ')}`)
+    for (const highlight of entry.highlights ?? []) out.push(`- ${highlight}`)
+    if (entry.meta?.length) out.push('', `Focus areas: ${entry.meta.join(', ')}`)
     out.push('')
   }
 
-  out.push(`## Projects (${absoluteUrl('/projects/')})`, '')
+  out.push(`## Projects (${absoluteUrl('/#projects')})`, '')
   for (const project of projects) {
     out.push(`### ${project.title}`, '', `- Period: ${project.period}`)
     if (project.meta?.length) out.push(`- Topics: ${project.meta.join(', ')}`)

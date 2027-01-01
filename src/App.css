@@ -1,13 +1,74 @@
-/* Shared page parts (header, footer, buttons, links), then Projects and Experience. */
+/* Shared page parts: header, footer, buttons, links, drawings. */
 
+/* Always in view. It sits on the page color, and what scrolls under it fades
+   out just below its edge. */
 .site-nav {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
+  position: sticky;
+  top: 0;
   z-index: 20;
   padding-block-start: env(safe-area-inset-top);
-  border-block-end: 1px solid var(--line);
-  background: var(--page);
+}
+
+.site-nav::before {
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  background: linear-gradient(var(--page) calc(100% - 20px), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* On Home it lies over the painting and the close-ups: white there, on the shade
+   in .scene-shade (home.css). Its white ground ends in a long fade, and
+   .header-blur softens whatever scrolls under it, so it has no edge. */
+.site-nav--overlay {
+  margin-block-end: calc(-1 * var(--header-height));
+
+  &::before {
+    inset: 0 0 -72px;
+    background: linear-gradient(
+      var(--page) 34%,
+      rgb(from var(--page) r g b / 0.88) 48%,
+      rgb(from var(--page) r g b / 0.55) 64%,
+      rgb(from var(--page) r g b / 0.2) 82%,
+      transparent
+    );
+  }
+}
+
+/* Three layers, each stronger and shorter than the last: the blur grows step by
+   step towards the top of the window. */
+.header-blur {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 19;
+  height: calc(var(--header-height) + 72px);
+  pointer-events: none;
+}
+
+.header-blur > i {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.header-blur > :nth-child(2) {
+  backdrop-filter: blur(5px);
+  mask-image: linear-gradient(#000 42%, transparent 82%);
+}
+
+.header-blur > :nth-child(3) {
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(#000 24%, transparent 62%);
+}
+
+.site-nav.is-over-painting {
+  --ink: var(--on-painting);
+  --muted: var(--on-painting);
+  --accent: var(--on-painting);
+
+  &::before { opacity: 0; }
 }
 
 .site-nav-inner {
@@ -15,17 +76,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  width: min(var(--page-width), var(--shell-avail));
-  height: 59px;
-  margin-inline: auto;
+  min-height: 64px;
 }
 
 .site-nav-name {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
+
+.site-nav-name:hover { color: var(--ink); }
 
 .site-nav-list {
   display: flex;
@@ -38,71 +99,96 @@
 .site-nav-link {
   position: relative;
   display: flex;
-  height: 59px;
+  min-height: 44px;
   align-items: center;
   color: var(--muted);
   font-size: 1rem;
   text-decoration: none;
 }
 
-.site-nav-link:hover,
-.site-nav-link[aria-current] { color: var(--ink); }
-
-.site-nav-link[aria-current] { font-weight: 600; }
-
-.site-nav-name:focus-visible,
-.site-nav-link:focus-visible { outline-offset: -4px; }
-
-/* Its own element so page transitions can slide it between links. */
+/* The underline grows on hover; the current page has a real element, so page
+   transitions can slide it between links. */
+.site-nav-link::after,
 .site-nav-indicator {
   position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
+  inset: auto 0 6px;
+  height: 1.5px;
   background: var(--accent);
 }
 
-.site-footer {
-  border-block-start: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9375rem;
+.site-nav-link::after {
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
-.site-footer-inner {
-  display: flex;
-  flex-wrap: wrap;
+.site-nav-link:hover,
+.site-nav-link[aria-current] { color: var(--ink); }
+
+.site-nav-link:hover::after { transform: none; }
+.site-nav-link[aria-current]::after { content: none; }
+
+/* Drawings: one pen, about 1.25px on screen. --stroke is in drawing units. */
+.drawing {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--stroke, 1.5);
+}
+
+.pen-stop { stop-color: var(--pen); }
+
+.button {
+  display: inline-flex;
+  min-height: 48px;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
-  width: min(var(--page-width), var(--shell-avail));
-  margin-inline: auto;
-  padding-block: var(--space-6);
+  justify-content: center;
+  padding: 0 22px;
+  border-radius: var(--radius);
+  background: var(--button);
+  color: var(--on-button);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.site-footer-credit {
-  flex: 1 0 100%;
-  margin: 0;
+.button:hover {
+  background: var(--button-hover);
+  color: var(--on-button);
 }
 
-.site-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.button:focus-visible { border-radius: var(--radius); }
 
-.site-footer-links a {
+.text-link {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.site-footer-links a:hover {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.text-link:hover { color: var(--accent-hover); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block-start: var(--space-6);
+}
+
+/* A title whose underline draws itself on hover. */
+.drawn-underline {
+  background: linear-gradient(var(--accent), var(--accent)) 0 96% / 0 1px no-repeat;
+}
+
+a:hover .drawn-underline,
+a:focus-visible .drawn-underline {
+  background-size: 100% 1px;
+  color: var(--accent);
 }
 
 .external-icon {
@@ -114,307 +200,95 @@
   vertical-align: 0.05em;
 }
 
-.section-link-chevron {
-  width: 0.55em;
-  height: 0.8em;
-  flex: none;
-  margin-inline-start: 0.4em;
-}
-
-/* Clips a linked picture so it can grow on hover without moving anything. */
-.picture-frame {
-  display: block;
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.picture-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-block-start: var(--space-6);
-}
-
-.button {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 20px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.button--primary {
-  background: var(--button);
-  color: var(--on-button);
-}
-
-.button--primary:hover {
-  background: var(--button-hover);
-  color: var(--on-button);
-}
-
-.button--secondary {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
-.button--secondary:hover {
-  border-color: var(--ink);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.button:focus-visible { border-radius: var(--radius); }
-
-.text-link {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  font-size: 1rem;
-}
-
-.actions .text-link {
-  min-height: 48px;
-  margin-inline-start: var(--space-2);
-}
-
 .page-intro {
-  max-width: var(--measure);
-  margin-block-end: var(--space-8);
+  max-width: 42rem;
+  padding-block-start: clamp(36px, 7vw, 72px);
 }
 
 .page-lead {
+  max-width: var(--measure);
   margin: var(--space-4) 0 0;
-  font-size: var(--text-lg);
-  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* Tags: plain text, set apart by space alone. */
-.project-meta-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
+.page-intro-link { margin-block-start: var(--space-3); }
+
+/* The end of every page: still water and a way to get in touch. */
+.site-footer {
+  position: relative;
+  margin-block-start: clamp(110px, 18vw, 190px);
+  padding-block-end: 44px;
   color: var(--muted);
-  font-size: 0.9375rem;
-  list-style: none;
-}
-
-.project-technologies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin-block-start: var(--space-3);
-  font-size: 0.9375rem;
-}
-
-.project-technologies-label {
-  margin: 0;
-  color: var(--muted);
-}
-
-.project-technologies-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.project-technology {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.project-technology-icon {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  color: var(--ink);
-}
-
-/* Projects: one row per project, picture beside the text. */
-.project-card {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: var(--space-6) var(--space-7);
-  align-items: start;
-  padding-block: var(--space-7);
-  border-block-start: 1px solid var(--line);
-}
-
-.project-card:last-child { border-block-end: 1px solid var(--line); }
-
-.project-visual {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.project-visual--multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.project-visual--empty {
-  aspect-ratio: 16 / 10;
-  place-content: center;
-  padding: var(--space-5);
+  font-size: var(--text-small);
   text-align: center;
 }
 
-.project-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
+.water {
+  --stroke: 1.25;
+
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 1400px;
+  height: 100%;
+  margin-inline-start: -700px;
+  pointer-events: none;
 }
 
-.project-card-content { min-width: 0; }
+.site-footer > .wrap { position: relative; }
 
-.project-card-period {
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.project-card-description {
-  max-width: var(--measure);
-  margin: var(--space-4) 0 0;
-}
-
-.project-links {
+.site-footer-links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0 var(--space-5);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-4) 0 clamp(40px, 6vw, 64px);
   padding: 0;
   list-style: none;
 }
 
-.project-links .text-link { font-size: 0.9375rem; }
-
-.project-link-icon {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  margin-inline-end: 6px;
+.site-footer-links a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
 }
 
-/* Experience: dates on the left, the role beside them. */
-.experience-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.site-footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.experience-entry {
+.site-footer-credit {
   display: grid;
-  grid-template-columns: var(--date-column) minmax(0, 1fr);
-  padding-block: var(--space-7);
-  border-block-start: 1px solid var(--line);
-}
-
-.experience-entry:last-child { border-block-end: 1px solid var(--line); }
-
-.experience-date {
-  display: flex;
-  flex-direction: column;
-  padding-block-start: 2px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.experience-card { min-width: 0; }
-
-.experience-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-5);
-}
-
-.experience-logos {
-  display: flex;
-  flex: none;
-  order: 1;
-  gap: var(--space-2);
-}
-
-.experience-logo {
-  width: 48px;
-  height: 48px;
-  padding: 4px;
-  object-fit: contain;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--logo-surface);
-}
-
-.experience-organization {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-}
-
-.experience-description,
-.experience-highlights {
-  max-width: var(--measure);
+  justify-items: center;
   margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
 }
-
-.experience-highlights {
-  display: grid;
-  gap: var(--space-2);
-  padding: 0 0 0 1.15em;
-  list-style: disc;
-}
-
-.experience-highlights li::marker { color: var(--muted); }
 
 @media (pointer: coarse) {
   .text-link,
   .site-footer-links a { min-height: 44px; }
 }
 
-@media (max-width: 860px) {
-  .project-card { grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-6); }
-}
-
 @media (max-width: 640px) {
   .site-nav-name { display: none; }
 
-  .actions .text-link { margin-inline-start: 0; }
-
   .site-nav-inner nav { flex: 1; }
 
-  .site-nav-list { justify-content: space-between; gap: var(--space-2); max-width: 420px; }
+  .site-nav-list { justify-content: space-between; gap: var(--space-3); }
+}
 
-  .project-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-6); }
+@media print {
+  .site-nav { position: static; }
 
-  .project-links { flex-direction: column; }
+  .header-blur { display: none; }
+}
 
-  .experience-entry { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-6); }
+/* Without scripts the header can't change colour, so it stays on the painting. */
+@media (scripting: none) {
+  .site-nav--overlay { position: absolute; inset-inline: 0; }
 
-  .experience-date { flex-direction: row; gap: var(--space-3); }
-
-  .experience-logo { width: 40px; height: 40px; }
+  .header-blur { display: none; }
 }

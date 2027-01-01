@@ -6,7 +6,7 @@ export const PERSON_NAME = 'Mohamed Karim Ben Boubaker'
 export const PERSON_ALTERNATE_NAME = 'Karim Ben Boubaker'
 export const JOB_TITLE = 'AI Engineer'
 export const DEFAULT_IMAGE_PATH = '/og/karim-ben-boubaker.jpg'
-export const DEFAULT_IMAGE_ALT = `Portrait of ${PERSON_NAME}`
+export const DEFAULT_IMAGE_ALT = `${PERSON_ALTERNATE_NAME}: I build knowledge systems, so that machines can make reliable decisions.`
 export const PROFILES = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mohamed-karim-ben-boubaker/' },
   { label: 'GitHub', href: 'https://github.com/Med-Karim-Ben-Boubaker' },
@@ -149,16 +149,19 @@ export function buildJsonLd(pathname, metadata, { articles, projects, currentRol
       isPartOf: { '@id': WEBSITE_ID },
       mainEntity: { '@id': PERSON_ID },
     })
+    nodes.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      '@id': `${url}#projects`,
+      name: 'Projects',
+      itemListElement: projects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: project.title,
+        description: project.description,
+      })),
+    })
     return nodes
-  }
-
-  const pageBase = {
-    '@context': 'https://schema.org',
-    url,
-    name: metadata.title,
-    description: metadata.description,
-    inLanguage: 'en',
-    isPartOf: { '@id': WEBSITE_ID },
   }
 
   if (pathname === '/blog/') {
@@ -180,23 +183,6 @@ export function buildJsonLd(pathname, metadata, { articles, projects, currentRol
         author: { '@id': PERSON_ID },
       })),
     })
-  } else if (pathname === '/projects/') {
-    nodes.push({
-      ...pageBase,
-      '@type': 'CollectionPage',
-      about: { '@id': PERSON_ID },
-      mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: projects.map((project, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: project.title,
-          description: project.description,
-        })),
-      },
-    })
-  } else if (pathname === '/experience/') {
-    nodes.push({ ...pageBase, '@type': 'WebPage', about: { '@id': PERSON_ID } })
   }
 
   const label = metadata.title.split(' · ')[0]
@@ -275,4 +261,24 @@ export function buildSitemap(entries) {
     .map(({ path, lastmod }) => `  <url>\n    <loc>${escapeXml(absoluteUrl(path))}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`)
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
+/** Former pages that are now sections of the home page: old path -> section id. */
+export const MOVED_PAGES = { '/projects/': 'projects', '/experience/': 'experience' }
+
+/** GitHub Pages cannot redirect, so an old address gets a small page that forwards, keeping its #anchor. */
+export function buildMovedPage(section) {
+  const target = `/#${section}`
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${SITE_NAME}</title>
+    <link rel="canonical" href="${SITE_URL}/" />
+    <script>location.replace('/' + (location.hash || '#${section}'))</script>
+    <meta http-equiv="refresh" content="0; url=${target}" />
+  </head>
+  <body><a href="${target}">This page has moved.</a></body>
+</html>
+`
 }

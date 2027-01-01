@@ -1,26 +1,19 @@
 import { formatDate } from '../content/dates'
 import { withBasePath } from '../site-url'
 
-/**
- * Date, title and summary rows, used by the blog index and the home page.
- * `renderCover(article, index)` is optional and may return null, so rows with
- * and without a cover keep the same text alignment.
- */
-export default function ArticleList({ articles, headingLevel: Heading = 'h2', compact = false, renderCover }) {
+/** Titles set loosely down the page, used by Home and the blog index. */
+export default function ArticleList({ articles, headingLevel: Heading = 'h2', summaries = false }) {
   return (
-    <ol className={`article-list${compact ? ' article-list--compact' : ''}`}>
-      {articles.map((article, index) => {
-        const cover = renderCover?.(article, index)
+    <ol className="article-list">
+      {articles.map((article) => {
+        const href = withBasePath(`/blog/${article.slug}/`)
 
         return (
-          <li className="article-list-item" key={article.slug}>
-            <a className={`article-list-link${cover ? ' has-cover' : ''}`} href={withBasePath(`/blog/${article.slug}/`)}>
+          <li key={article.slug}>
+            <a className="article-link" href={href}>
+              <Heading data-article-title={href}><span className="drawn-underline">{article.title}</span></Heading>
               <time dateTime={article.date}>{formatDate(article.date)}</time>
-              <div className="article-list-copy">
-                <Heading>{article.title}</Heading>
-                <p>{article.summary}</p>
-              </div>
-              {cover}
+              {summaries && <p>{article.summary}</p>}
             </a>
           </li>
         )

@@ -1,22 +1,21 @@
 import Navbar from './Navbar'
 import Footer from './Footer'
-import { useScrollReveal } from './use-scroll-reveal'
+import { useDrawings } from './use-drawings'
 
 /**
  * Outer frame of every route: skip link, header, main landmark and footer.
- * Pages share one width; `variant="article"` uses the narrower reading column.
+ * `headerOnPainting` lays the header over the painting that opens the page.
  */
-export default function PageShell({ currentPath, variant, className = '', labelledBy, children }) {
-  useScrollReveal()
-
-  const pageClassName = ['page-shell', variant === 'article' && 'page-shell--article', className].filter(Boolean).join(' ')
+export default function PageShell({ currentPath, className = '', labelledBy, headerOnPainting = false, children }) {
+  useDrawings()
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar currentPath={currentPath} />
+      <Navbar currentPath={currentPath} onPainting={headerOnPainting} />
+      {headerOnPainting && <div className="header-blur" aria-hidden="true"><i /><i /><i /></div>}
       <main id="main-content">
-        <article className={pageClassName} aria-labelledby={labelledBy}>
+        <article className={className} aria-labelledby={labelledBy}>
           {children}
         </article>
       </main>

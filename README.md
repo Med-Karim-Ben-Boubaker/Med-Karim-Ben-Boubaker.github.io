@@ -5,8 +5,9 @@ Personal site of Karim Ben Boubaker (AI Engineer): about, projects, experience a
 ## Stack
 
 - React 19 + Vite 8, plain CSS (`src/App.css`, `src/index.css`, `src/styles/`)
-- Schibsted Grotesk, self-hosted in `src/assets/fonts/` (SIL Open Font License)
-- Light and dark versions that follow the visitor's system setting; the design is documented in `DESIGN.md`
+- Cardo and Schibsted Grotesk, self-hosted in `src/assets/fonts/` (SIL Open Font License)
+- *Capri* by William Stanley Haseltine, 1869, Cleveland Museum of Art (CC0), in `src/assets/painting/`
+- One light theme; the design is documented in `DESIGN.md`
 - Markdown articles rendered with `react-markdown`, `remark-gfm`, `remark-math` and `rehype-katex`
 - Icons from `@iconify-icons/*` (bundled offline, imported one by one)
 - Linting with `oxlint`
@@ -29,6 +30,8 @@ The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are co
 
 "Present" in the experience timeline and its durations are computed from the build date (`__BUILD_DATE__`, injected in `vite.config.js`), so rebuild to roll them forward.
 
+`npm run dev` renders pages the same way (`scripts/dev-prerender-plugin.mjs`), so what you see locally matches the built site.
+
 ## Where content lives
 
 | Content | Location |
@@ -36,14 +39,17 @@ The blog pages (`BlogPage`, `ArticlePage`), the article content and KaTeX are co
 | Articles | `src/content/articles/<slug>.md` (kebab-case file name = URL slug) |
 | Article images | `public/articles/<slug>/` |
 | Article image sizes | `src/content/article-image-sizes.json` |
-| Projects | `src/content/projects.js` |
+| Projects | `src/content/projects.js`; each one's `drawing` is in `src/content/project-drawings.js` |
 | Experience | `src/content/experience.js` (start/end as `YYYY-MM`, `end: null` = Present) |
 | Date formatting | `src/content/dates.js` |
 | Résumé PDF | `public/karim-ben-boubaker-resume.pdf` (compiled from the LaTeX résumé kept outside this repo; replace the file to update it) |
 | Home page copy | `src/pages/HomePage.jsx` |
+| Projects and Experience sections of Home | `src/components/Projects.jsx`, `src/components/Experience.jsx` |
+| Close-ups of the painting | `src/components/PaintingDetail.jsx` |
+| Forwarding from `/projects/` and `/experience/` | `MOVED_PAGES` in `scripts/seo.mjs` |
 | Home latest articles | automatic, newest three |
-| Home roles | roles with a `result` line in `src/content/experience.js` |
-| Home projects | `src/content/home.js`, with their `summary` line in `src/content/projects.js` |
+| Painting outline and contour lines | `src/content/survey-paths.js` |
+| Link preview image | `public/og/karim-ben-boubaker.jpg` (1200×630) |
 | Email, LinkedIn, GitHub links | `src/content/contact.js` |
 
 ### Article front matter
@@ -68,8 +74,8 @@ Article pages also have a copy button on each code block, a full-screen button o
 
 ## Image guidelines
 
-- Use WebP, at about 2x the largest rendered size: portrait 560 px, experience logos 96-144 px, project images about 800 px wide, article inline images at most 1520 px wide.
+- Use WebP, at about 2x the largest rendered size: project images about 800 px wide, article inline images at most 1520 px wide.
 - Article covers stay JPG (or PNG), at most 1200 px wide: they are used as `og:image`.
 - Use kebab-case file names without spaces.
 - Every `<img>` needs `width` and `height`. Project and experience images carry their size in the content files; article images are looked up in `src/content/article-image-sizes.json`, so add an entry when you add an image (`slug/filename` -> `[width, height]`).
-- Below-the-fold images use `loading="lazy"`; hero images (portrait, article cover) use `fetchpriority="high"`.
+- Below-the-fold images use `loading="lazy"`; article covers use `fetchpriority="high"`.

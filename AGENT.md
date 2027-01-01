@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Maintain the personal site with React and Vite across the About, Projects, Experience, Blog, and article routes.
+- Maintain the personal site with React and Vite as one home page (opening, writing, projects, experience) and a separate blog (index and articles).
 - Preserve the main content and important assets when changing the presentation.
 - Keep the page personal, direct, and authentic rather than making it look like a generic portfolio template.
 
@@ -10,13 +10,13 @@
 
 - This is a frontend-only React/Vite site. There is no runtime backend, database, CMS, or article API.
 - `src/components/PageShell.jsx` is the shared outer frame for every route. Keep the skip link, navbar, main landmark, page centering, and page-level spacing there.
-- Every page uses the same 960px width; `variant="article"` is the narrower 680px reading column. The header and footer always keep the 960px width.
-- Shared layout behavior belongs in `src/index.css` and its custom properties (colors, type sizes, `--space-*`, `--page-width`, `--measure`, `--date-column`, and the gutters). Page-specific styles should describe content structure, not recreate the outer shell.
+- Text sits in `.wrap` (960px); articles add `.wrap--article` (680px). The header and footer always keep the 960px width. Drawings may run past the column; `#root` clips them.
+- Shared layout behavior belongs in `src/index.css` and its custom properties (colors, type sizes, `--space-*`, `--page-width`, `--measure`, and the gutters). Page-specific styles should describe content structure, not recreate the outer shell.
 - Markdown files in `src/content/articles/` are the source of truth for article metadata and body content.
 - The home page gets its latest articles from `virtual:latest-articles` (`scripts/latest-articles-plugin.mjs`), which carries titles, dates and summaries only. Do not import `src/content/articles.js` there; it would ship every article's text to home page visitors.
-- `scripts/geo.mjs` reads About and Experience text from the rendered HTML by class name. Keep `about-role`, `about-intro`, `home-career-intro` and the `experience-*` class names, or update the parser with them.
+- `scripts/geo.mjs` reads the About text from the rendered HTML by class name. Keep `about-role` and `about-intro`, or update the parser with them. Everything else in `llms.txt` comes from the content files.
 - Vite's eager raw content glob loads the same Markdown module in the browser and in the SSR/prerender entry. Keep the loader browser-safe; do not add Node-only parsing dependencies to it.
-- `npm run dev` uses the normal Vite development server and client hydration. It includes drafts so an article can be previewed at `/blog/<slug>/` before publication.
+- `npm run dev` serves pages that are already rendered, like production (`scripts/dev-prerender-plugin.mjs`), so page transitions can be judged locally. It includes drafts so an article can be previewed at `/blog/<slug>/` before publication.
 - `npm run build` creates the client bundle, creates a temporary SSR bundle in `.prerender/`, and prerenders the public blog index and every published article into `dist/` as nested `index.html` files.
 - The generated HTML is the production deliverable. GitHub Pages or another static host should serve `dist/`; deployment automation is intentionally deferred.
 - Public routes are derived from published article files. A draft must never be included in the production route list, article list, or prerendered HTML.
@@ -55,7 +55,7 @@ npm run preview
 
 During browser verification, check at least the blog index and one article at desktop and narrow mobile widths. Confirm the article title, date, summary, navigation state, Markdown features, image loading, keyboard focus, and absence of page-level horizontal overflow. When a draft fixture is available, confirm it appears in development and is absent from the production build.
 
-For layout changes, compare the About, Projects, Experience, Blog, and article routes at the same viewport sizes. Check both the light and the dark version. Confirm that the header does not move between pages, that date columns line up, and that only articles are narrower.
+For layout changes, compare Home, Blog and article pages at the same viewport sizes. Confirm that the header does not move between pages and that only articles are narrower.
 
 If the change affects the renderer or prerender script, inspect both the rendered browser DOM and the raw generated `dist/blog/**/index.html`; a successful JavaScript render alone is not proof that static hosting will work.
 
@@ -117,7 +117,7 @@ If the change affects the renderer or prerender script, inspect both the rendere
 - `DESIGN.md` is the visual source of truth. Read it before changing article, navigation, or page layout styles.
 - Reuse the existing CSS custom properties from `src/index.css` (`--page`, `--surface`, `--ink`, `--body`, `--muted`, `--line`, `--accent`, and related tokens). Add a token to `DESIGN.md` and `src/index.css` together if a genuinely new semantic value is necessary.
 - Treat the layout tokens documented in `DESIGN.md` as the shared configuration across pages. Update the shared primitive or token when a cross-page inconsistency is found; add a page-specific rule only when the content genuinely needs different behavior.
-- Preserve the direction in `DESIGN.md`: navy ink on white, one blue accent, one typeface, flat rows separated by thin lines, and an equal dark version.
+- Preserve the direction in `DESIGN.md`: navy ink on white, one painting, blue line drawings that draw themselves once, Cardo for headings and Schibsted Grotesk for text, no boxes or dividers, and light only.
 - Article styles must remain independent of individual Markdown files. Add semantic renderer classes and shared CSS rules instead of one-off content-specific selectors.
 - Tables and long code/math expressions must be horizontally contained within the article surface. They must not create page-level horizontal overflow on mobile.
 - Keep links visibly distinguishable, headings hierarchical, images supplied with meaningful alt text, and interactive controls keyboard-accessible. Preserve the skip link and visible `:focus-visible` treatment.
@@ -126,14 +126,16 @@ If the change affects the renderer or prerender script, inspect both the rendere
 
 ## Navbar
 
-- Page links are always visible as text: About, Projects, Experience, Blog. Do not replace them with icons or a menu button.
+- About, Projects and Experience jump to parts of the home page; Blog is its own page. The current part is marked while scrolling. `/projects/` and `/experience/` forward to their sections (`MOVED_PAGES` in `scripts/seo.mjs`); keep them, they were public.
+- Links are always visible as text: About, Projects, Experience, Blog. Do not replace them with icons or a menu button.
 - The name on the left links home and is hidden on phones, where the four links use the full width.
-- Links are as tall as the header (59px). Prevent horizontal overflow down to 320px.
+- The header stays in view while scrolling, white over the painting on Home and navy on white everywhere else.
+- Links are at least 44px high. Prevent horizontal overflow down to 320px.
 
 ## Layout and visual direction
 
 - Use the shared PageShell for the space between the header and page content, and fix alignment through shared styles rather than per-page offsets.
-- Treat the personal image as part of the page’s overall visual balance and calibrate its size and placement accordingly.
+- Do not show Karim's face anywhere on the site, including the link preview image. The painting is the only picture; see `DESIGN.md`.
 - Keep the interface quiet, with clear typography hierarchy and no unnecessary page chrome.
 
 ## UX and accessibility standards
@@ -154,13 +156,13 @@ If the change affects the renderer or prerender script, inspect both the rendere
 - Deliver technology marks locally through Iconify's offline React path with individual `@iconify-icons/thesvg/<slug>` imports. Keep the provider registry explicit and reviewed; do not derive provider slugs from display names at render time.
 - Use the provider's `mono` variant so the inline SVG inherits `currentColor`. Check variant availability per slug and use an approved fallback or text-only label when a monochrome variant is unavailable.
 - Keep a small provenance record for each non-obvious mark: provider, slug, variant, source URL, and reported license. Treat library licenses and trademark permissions as separate concerns and follow the brand's usage guidance.
-- Keep verified employer logos in the experience entry header separate from technology marks. Do not substitute a technology catalog icon for an organization logo.
+- Name employers in plain text. The experience entries show no company logos.
 - Keep Simple Icons as the reviewed fallback for recognizable brands that the primary catalog does not cover.
 - Use Lucide only for generic interface or system icons, not as improvised technology logos.
 - Use monochrome icons with `currentColor`, approximately 14–16px in size.
 - Avoid brand-color logo collections, gradients, shadows, and decorative icon overload.
-- Show no more than three or four technologies per card by default. When the content owner supplies a longer verified role-specific inventory, include the full inventory and let the row wrap cleanly.
+- Show no more than three or four technologies per project by default. When the content owner supplies a longer verified role-specific inventory, include the full inventory and let the row wrap cleanly.
 - Only display technologies that have actually been used or verified. Unknown technologies should remain text-only.
-- Placeholder cards may use “Technologies to be documented” instead of inventing a stack.
+- Placeholder projects may use “Technologies to be documented” instead of inventing a stack.
 - Technology rows must wrap cleanly on mobile and must not create horizontal overflow.
 - Decorative icons should use `aria-hidden="true"` when the adjacent text provides the accessible name.

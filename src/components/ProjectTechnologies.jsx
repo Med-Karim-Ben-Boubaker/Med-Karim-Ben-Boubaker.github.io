@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Icon } from '@iconify/react/dist/offline'
 import awsIcon from '@iconify-icons/thesvg/aws'
 import cplusplusIcon from '@iconify-icons/thesvg/cplusplus'
@@ -59,6 +60,7 @@ const technologyIcons = {
 }
 
 function TechnologyIcon({ icon }) {
+  const id = useId() // keeps the icon's clip-path ids equal on server and client
   const iconData = technologyIcons[icon]
 
   if (!iconData) return null
@@ -66,6 +68,7 @@ function TechnologyIcon({ icon }) {
   return (
     <Icon
       className="project-technology-icon"
+      id={id}
       icon={iconData}
       aria-hidden="true"
       focusable="false"

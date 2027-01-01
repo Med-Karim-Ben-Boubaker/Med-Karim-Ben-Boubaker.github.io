@@ -27,33 +27,34 @@
 
 .article-content .article-heading {
   color: var(--ink);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.008em;
 }
 
 .article-content .article-heading-1 {
-  margin: 56px 0 16px;
-  font-size: 1.875rem;
+  margin: 60px 0 16px;
+  font-size: 2.125rem;
   line-height: 1.2;
 }
 
 .article-content .article-heading-2 {
-  margin: 48px 0 12px;
-  font-size: 1.5rem;
+  margin: 52px 0 12px;
+  font-size: 1.75rem;
   line-height: 1.25;
 }
 
 .article-content .article-heading-3 {
-  margin: 36px 0 8px;
-  font-size: 1.25rem;
+  margin: 40px 0 8px;
+  font-size: 1.4375rem;
   line-height: 1.3;
 }
 
 .article-content .article-heading-4,
 .article-content .article-heading-5,
 .article-content .article-heading-6 {
-  margin: 28px 0 8px;
-  font-size: 1.125rem;
+  margin: 32px 0 8px;
+  font-size: 1.25rem;
   line-height: 1.4;
 }
 
@@ -435,7 +436,7 @@ html:has(.image-lightbox[open]) {
 @media (max-width: 640px) {
   .article-content { font-size: 1.0625rem; }
 
-  .article-content .article-heading-1 { font-size: 1.625rem; }
+  .article-content .article-heading-1 { font-size: 1.875rem; }
 
   .article-content .article-code-block {
     padding: 15px;

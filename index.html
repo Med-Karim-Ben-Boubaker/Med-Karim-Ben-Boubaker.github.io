@@ -3,58 +3,78 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121a2b" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href="/src/assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/cardo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- ?v= busts browsers' sticky favicon cache; bump it whenever the icons change. -->
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32" />
     <link rel="shortcut icon" href="/favicon.ico?v=3" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
-    <meta name="description" content="Karim Ben Boubaker is an AI Engineer building reliable agents and knowledge systems for knowledge work." />
+    <meta name="description" content="Personal website of Karim Ben Boubaker, an AI engineer who builds the data infrastructure that lets AI agents explore and apply the law. Articles, projects and experience." />
     <title>Karim Ben Boubaker</title>
     <script>
-      // Shared-image page transitions. An image marked with data-vt-name morphs
-      // into its counterpart only when it belongs to the link being followed and
-      // is on screen on both pages; otherwise the page simply cross-fades, so
-      // off-screen images never fly in from outside the viewport. Inline in
-      // <head> because pagereveal fires before the deferred app bundle runs.
+      // Runs before the first paint, ahead of the deferred app bundle.
       (function () {
-        var KEY = 'vt-shared-image'
-        function key(url) { var u = new URL(url, location.href); return u.pathname + u.hash }
-        function onScreen(el) {
-          var r = el.getBoundingClientRect()
-          return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+        var root = document.documentElement
+        try {
+          // The painting on Home opens once per visit, and again on reload.
+          if (location.pathname === '/') {
+            var entry = performance.getEntriesByType('navigation')[0]
+            if (sessionStorage.getItem('opening-seen') && !(entry && entry.type === 'reload')) root.dataset.seen = ''
+            sessionStorage.setItem('opening-seen', '1')
+          }
+        } catch (error) { /* Storage is unavailable: always play it. */ }
+
+        // Page transitions. The header stays in place and the title of the
+        // article being opened (or left) travels between the list and its page,
+        // but only if they are on screen; parts scrolled away just fade.
+        var MOVING = '[data-article-title], .site-nav, .site-nav-indicator'
+        function path(url) { return url ? new URL(url, location.href).pathname : '' }
+        function onScreen(element) {
+          var box = element.getBoundingClientRect()
+          return box.bottom > 0 && box.top < innerHeight
         }
-        function clear() {
-          document.querySelectorAll('[data-vt-name]').forEach(function (el) { el.style.viewTransitionName = '' })
+        function prepare(titlePaths) {
+          var title
+          document.querySelectorAll(MOVING).forEach(function (element) {
+            var articlePath = element.getAttribute('data-article-title')
+            if (!articlePath) {
+              if (!onScreen(element)) element.style.viewTransitionName = 'none'
+            } else if (!title && titlePaths.indexOf(articlePath) > -1 && onScreen(element)) {
+              title = element
+              // Shrink the box to its longest line, so both titles scale alike.
+              var text = document.createRange()
+              text.selectNodeContents(title)
+              title.style.width = Math.ceil(text.getBoundingClientRect().width) + 1 + 'px'
+              title.style.viewTransitionName = 'article-title'
+            }
+          })
+        }
+        function reset() {
+          document.querySelectorAll(MOVING).forEach(function (element) {
+            element.style.viewTransitionName = element.style.width = ''
+          })
         }
         addEventListener('pageswap', function (event) {
-          clear()
-          sessionStorage.removeItem(KEY)
           if (!event.viewTransition || !event.activation || !event.activation.entry) return
-          var to = key(event.activation.entry.url)
-          var here = key(location.href)
-          var images = document.querySelectorAll('[data-vt-name]')
-          for (var i = 0; i < images.length; i++) {
-            var target = key(images[i].getAttribute('data-vt-href'))
-            if ((target === to || target === here) && onScreen(images[i])) {
-              images[i].style.viewTransitionName = images[i].getAttribute('data-vt-name')
-              sessionStorage.setItem(KEY, images[i].getAttribute('data-vt-name'))
-              return
-            }
-          }
+          prepare([path(event.activation.entry.url), location.pathname])
         })
         addEventListener('pagereveal', function (event) {
-          clear()
-          var name = sessionStorage.getItem(KEY)
-          sessionStorage.removeItem(KEY)
-          if (!event.viewTransition || !name) return
-          var el = document.querySelector('[data-vt-name="' + CSS.escape(name) + '"]')
-          if (el && onScreen(el)) el.style.viewTransitionName = name
+          reset()
+          var activation = window.navigation && navigation.activation
+          if (!event.viewTransition || !activation || !activation.from) return
+          prepare([location.pathname, path(activation.from.url)])
+          event.viewTransition.finished.then(reset, reset)
         })
       })()
+    </script>
+    <!-- Opts in to page transitions. Inline, because Chrome can decide before stylesheets arrive. -->
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <!-- Chrome fetches a page while its link is hovered, so it opens without a wait. -->
+    <script type="speculationrules">
+      { "prefetch": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }, { "not": { "href_matches": "/*.md" } }] }, "eagerness": "moderate" }] }
     </script>
   </head>
   <body>

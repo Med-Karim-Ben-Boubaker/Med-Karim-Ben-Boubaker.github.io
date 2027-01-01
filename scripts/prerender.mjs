@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { articleMarkdown, buildLlmsFullTxt, buildLlmsTxt, parseAbout, parseExperience } from './geo.mjs'
-import { buildHead, buildJsonLd, buildSitemap, withHead } from './seo.mjs'
+import { articleMarkdown, buildLlmsFullTxt, buildLlmsTxt, parseAbout } from './geo.mjs'
+import { MOVED_PAGES, buildHead, buildJsonLd, buildMovedPage, buildSitemap, withHead } from './seo.mjs'
 
 const projectRoot = resolve(import.meta.dirname, '..')
 const distDirectory = join(projectRoot, 'dist')
@@ -22,7 +22,7 @@ function withArticleStyles(source, pathname) {
   if (!articleStylesheets || !pathname.startsWith('/blog/') || pathname === '/blog/') return source
   return source.replace('</head>', () => `  ${articleStylesheets}\n  </head>`)
 }
-const { articles, projects } = getSiteData()
+const { articles, experience, projects } = getSiteData()
 
 function withRenderedApp(source, html) {
   const rootPattern = /(<div id="root">)[\s\S]*?(<\/div>)/
@@ -46,11 +46,10 @@ async function write(targetPath, contents) {
 const routes = getPublicRoutes()
 const rendered = new Map(routes.map((pathname) => [pathname, renderPage(pathname)]))
 
-// About and Experience are written in the page components; read their text from the rendered pages.
+// The About text is written in the home page component; read it from the rendered page.
 const about = parseAbout(rendered.get('/').html)
-const experience = parseExperience(rendered.get('/experience/').html)
-if (!about.intro || experience.length === 0) {
-  throw new Error('Could not extract About/Experience content from the prerendered HTML')
+if (!about.intro) {
+  throw new Error('Could not extract the About text from the prerendered HTML')
 }
 const currentRole = experience.find((entry) => entry.current) ?? null
 const homeDescription = rendered.get('/').metadata.description
@@ -61,6 +60,11 @@ for (const pathname of routes) {
   const page = withRenderedApp(withArticleStyles(withHead(template, buildHead(pathname, metadata, jsonLd)), pathname), html)
   await write(outputPath(pathname), page)
   console.log(`Pre-rendered ${pathname}`)
+}
+
+for (const [pathname, section] of Object.entries(MOVED_PAGES)) {
+  await write(outputPath(pathname), buildMovedPage(section))
+  console.log(`Forwarded ${pathname} to /#${section}`)
 }
 
 // 404.html is served by GitHub Pages for unknown URLs at any depth; assets are root-absolute.

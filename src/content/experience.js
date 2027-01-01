@@ -1,15 +1,7 @@
-import kibaudiLogo from '../assets/experience/kibaudi.webp'
-import hochschuleOffenburgLogo from '../assets/experience/hochschule-offenburg.webp'
-import hahnSchickardLogo from '../assets/experience/hahn-schickard.webp'
-import greenEarthXLogo from '../assets/experience/greenearthx.webp'
-import oratioLogo from '../assets/experience/oratio.webp'
-import actiaLogo from '../assets/experience/actia.webp'
-import ieeeInsatRoboticsLogo from '../assets/experience/ieee-insat-robotics.webp'
 import { formatDuration, formatPeriod } from './dates'
 
-// Logos are { src, width, height } (intrinsic size of the optimized WebP).
 // `highlights` and `technologies` are optional.
-// `result` is the one-line version for the home page; it must match a highlight or the description.
+// `result` is the one line shown first; it must match a highlight or the description.
 // Dates are year-months; `end: null` means Present (resolved at build time).
 const entries = [
   {
@@ -18,9 +10,8 @@ const entries = [
     title: 'AI Founding Engineer',
     organization: 'Kibaudi',
     location: 'Augsburg, Germany',
-    logos: [{ src: kibaudiLogo, width: 144, height: 144 }],
     description: 'Working on Lexi, which gives AI assistants like Claude and ChatGPT access to federal and Bavarian building law and municipal statutes, down to the single sentence.',
-    result: 'Giving AI assistants like Claude and ChatGPT access to federal and Bavarian building law, down to the single sentence.',
+    result: 'I work on Lexi. It lets assistants like Claude and ChatGPT look up federal and Bavarian building law, down to the single sentence.',
     meta: ['Building law', 'AI agents', 'Knowledge engineering'],
   },
   {
@@ -29,14 +20,13 @@ const entries = [
     title: 'AI Research Intern',
     organization: 'Hochschule Offenburg & Hahn-Schickard',
     location: 'Offenburg, Germany',
-    logos: [{ src: hochschuleOffenburgLogo, width: 144, height: 144 }, { src: hahnSchickardLogo, width: 144, height: 93 }],
-    description: 'Built evidence-grounded AI systems that turn medical literature into validated probability distributions for clinical Bayesian networks.',
+    description: 'The idea is that every probability is based on evidence from the medical literature, and not only on what the model says.',
     highlights: [
-      'Built a PydanticAI ReAct agent that searches medical literature, reasons over retrieved evidence, and generates validated probability distributions for clinical Bayesian networks.',
-      'Designed a context-tree compression method for large Bayesian CPTs, reducing LLM elicitation calls by 79.4% on average.',
-      'Built a concurrent agent evaluation runtime for benchmarking models and agent variants, with configuration-driven experiments, failure handling, tracing, and automated metrics.',
+      'Built the agent with PydanticAI. It searches the literature, reasons over what it finds, and returns probabilities that are checked before they are used.',
+      'Designed a tree structure for the large probability tables, so the LLM is asked 79.4% less often on average.',
+      'Built an evaluation runtime that compares models and versions of the agent in parallel, with tracing and metrics.',
     ],
-    result: 'Cut LLM calls by 79.4% on average when building the probability tables of clinical Bayesian networks.',
+    result: 'Clinical Bayesian networks need a lot of probabilities, so I built an agent that looks for them in medical papers, with 79.4% fewer LLM calls on average.',
     meta: ['Healthcare', 'Bayesian networks', 'Agent evaluation'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -52,14 +42,13 @@ const entries = [
     organization: 'GreenEarthX',
     employmentType: 'Part-time',
     location: 'Palo Alto, CA (remote)',
-    logos: [{ src: greenEarthXLogo, width: 144, height: 144 }],
-    description: 'Built agentic compliance and regulatory-reasoning systems for EU renewable-energy regulations.',
+    description: 'The rules are about renewable energy, and they change and refer to each other a lot, so the structure was as important as the agent.',
     highlights: [
-      'Built a LangGraph compliance agent combining multi-step reasoning, RAG, and expert validation, achieving 88% accuracy across 100 compliance scenarios.',
-      'Built a Neo4j knowledge graph from EU regulations, modeling amendments, citations, and cross-document dependencies for multi-hop reasoning.',
-      'Deployed containerized FastAPI services on AWS ECS with Langfuse observability for LLM tracing, token usage, and production debugging.',
+      'Built the agent with LangGraph and RAG, and tested it on 100 scenarios validated by experts, where it reached 88% accuracy.',
+      'Modeled the regulations as a graph in Neo4j, with their amendments, citations and the links between documents.',
+      'Deployed the services on AWS ECS, with Langfuse to follow what the LLM does in production and how many tokens it uses.',
     ],
-    result: 'Built a compliance agent for EU energy rules that reached 88% accuracy across 100 scenarios.',
+    result: 'I built an agent that checks compliance with EU energy rules. We tested it on 100 scenarios, and it was right in 88 of them.',
     meta: ['Regulatory compliance', 'Knowledge graphs', 'Agent infrastructure'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -77,14 +66,13 @@ const entries = [
     organization: 'Oratio Technologies',
     employmentType: 'Part-time',
     location: 'Tunis, Tunisia',
-    logos: [{ src: oratioLogo, width: 144, height: 144 }],
-    description: 'Built legal-information systems that made regulatory documents faster to ingest, retrieve, and evaluate.',
+    description: 'I worked on the whole path of a legal document, from the ingestion to the answer.',
     highlights: [
-      'Reduced average TTFT for a legal RAG system by 67%, from 15s to 5s, by optimizing async execution and introducing pooled, shared clients for MongoDB and Azure Cosmos DB Gremlin API.',
-      'Designed and implemented a CDC and ETL platform provisioned with Terraform on Azure, synchronizing 30,000+ legal documents across MongoDB and Azure Cosmos DB Gremlin API.',
-      'Built synthetic evaluation datasets and an LLM-as-judge framework integrated into CI/CD to detect RAG quality regressions before deployment.',
+      'Brought the time to first token from 15s to 5s on average, by running the slow steps concurrently and sharing the database connections.',
+      'Built the pipeline on Azure that keeps more than 30,000 legal documents in sync between MongoDB and a graph in Cosmos DB.',
+      'Added an evaluation with synthetic questions and an LLM as a judge to CI/CD, so we see when the answers get worse before we deploy.',
     ],
-    result: 'Cut the average wait for a legal assistant’s first words from 15 seconds to 5.',
+    result: 'The legal assistant needed 15 seconds on average before its first word, and I brought that down to 5.',
     meta: ['Legal chatbot', 'RAG performance', 'Document processing'],
     technologies: [
       { name: 'Python', icon: 'python' },
@@ -101,10 +89,9 @@ const entries = [
     title: 'ML Engineering Intern',
     organization: 'ACTIA Engineering Services',
     location: 'Ariana, Tunisia',
-    logos: [{ src: actiaLogo, width: 144, height: 144 }],
-    description: 'Worked on low-latency speech-command recognition for automotive systems on resource-constrained microcontrollers.',
+    description: 'I trained a speech recognition model that is small enough for a microcontroller, for use in cars.',
     highlights: [
-      'Designed, trained, and optimized a CNN speech-command recognition model using TensorFlow for automotive applications.',
+      'Designed and trained a CNN in TensorFlow that recognizes speech commands, and optimized it for low latency.',
     ],
     meta: ['Embedded ML', 'Automotive systems', 'Low-latency inference'],
     technologies: [
@@ -120,13 +107,12 @@ const entries = [
     organization: 'IEEE INSAT Robotics and Automation Society Chapter',
     employmentType: 'Part-time',
     location: 'Tunis, Tunisia (on-site)',
-    logos: [{ src: ieeeInsatRoboticsLogo, width: 100, height: 100 }],
-    description: 'Led development of core software for an autonomous robot that qualified for the Eurobot 2024 international competition in France.',
+    description: 'I led the core software of our autonomous robot, and we qualified for Eurobot 2024 in France.',
     highlights: [
-      'Designed a decision-making engine with a path planning algorithm fusing LiDAR, computer vision, and odometry for autonomous navigation.',
-      'Engineered a task scheduler optimizing priorities by distance, resource availability, and multi-factor criteria.',
-      'Architected a ROS system with service interfaces uniting LiDAR, camera, navigation, and task scheduling for seamless autonomous operation.',
-      'Established reliable CAN Bus communication via SocketCAN and RS485/CAN HAT between Raspberry Pi 4 and STM32F407.',
+      'Wrote the path planning, which combines LiDAR, camera and odometry data.',
+      'Wrote the scheduler that picks the next task by distance and available resources.',
+      'Designed the ROS system that connects the sensors, the navigation and the scheduler.',
+      'Connected the Raspberry Pi 4 and the STM32F407 over CAN bus.',
     ],
     meta: ['Autonomous robotics', 'ROS', 'Embedded systems'],
     technologies: [
